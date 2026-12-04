@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nasr-games-v1';
+const CACHE_NAME = 'nasr-games-v3';
 const ASSETS = [
   './',
   './index.html'
