@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الألعاب التعليمية التفاعلية - مستر / نصر عبدالنبي</title>
+<style>
+  :root {
+    --nav-bg: #0f172a;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --surface: #1e293b;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body, html {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--nav-bg); color: var(--text);
+    display: flex; flex-direction: column;
+  }
+
+  /* شريط التنقل الموحد للمنصة */
+  .hub-bar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+    border-bottom: 3px solid var(--accent);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 1000;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+
+  .hub-brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 900; font-size: 1.05rem; color: #fde68a;
+    white-space: nowrap;
+  }
+
+  .games-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 2px 4px;
+    scrollbar-width: thin;
+  }
+
+  .tab-btn {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .tab-btn:hover { background: rgba(245, 158, 11, 0.25); border-color: var(--accent); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: #fef3c7;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+  }
+
+  .hub-actions {
+    display: flex; gap: 6px; white-space: nowrap;
+  }
+
+  .hub-icon-btn {
+    background: #334155; color: #fff; border: none;
+    padding: 6px 10px; border-radius: 8px; font-weight: bold;
+    cursor: pointer; font-size: 0.85rem;
+  }
+
+  /* حاوية عرض اللعبة النشطة */
+  #gameStage {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: #fff;
+  }
+
+  /* نافذة دليل إضافة ألعاب مستقبلية */
+  .guide-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+    display: none; align-items: center; justify-content: center;
+    z-index: 2000; padding: 16px;
+  }
+  .guide-card {
+    background: #1e293b; border: 2px solid var(--accent);
+    border-radius: 18px; max-width: 620px; width: 100%;
+    padding: 22px; color: #f8fafc; line-height: 1.6;
+  }
+  .guide-card pre {
+    background: #0f172a; padding: 12px; border-radius: 10px;
+    direction: ltr; text-align: left; overflow-x: auto;
+    color: #38bdf8; font-size: 0.85rem; border: 1px solid #334155;
+  }
+
+  /* على الشاشات الكبيرة: الغلاف لا يؤثر على التخطيط */
+  .hub-menu { display: contents; }
+  .menu-toggle, .current-game { display: none; }
+
+  /* ===== تحسينات الهاتف المحمول ===== */
+  @media (max-width: 768px) {
+    body, html { height: 100%; height: 100dvh; }
+    .hub-bar { position: relative; padding: 6px 10px; gap: 8px; }
+    .hub-brand { font-size: 1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+    .current-game {
+      display: block; flex: 1; min-width: 0;
+      font-size: 16px; font-weight: bold; color: #fde68a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .menu-toggle {
+      display: flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px; flex-shrink: 0;
+      background: #334155; color: #fff; border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 10px; font-size: 1.4rem; cursor: pointer;
+    }
+    .hub-bar.open .menu-toggle { background: var(--accent); color: #0f172a; }
+    .hub-menu {
+      display: none;
+      position: absolute; top: 100%; left: 0; right: 0;
+      flex-direction: column; gap: 10px;
+      background: #0f172a; border-bottom: 3px solid var(--accent);
+      padding: 10px; max-height: calc(100dvh - 70px); overflow-y: auto;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.5);
+    }
+    .hub-bar.open .hub-menu { display: flex; }
+    .games-tabs { flex-direction: column; align-items: stretch; overflow: visible; padding: 0; }
+    .tab-btn {
+      min-height: 44px; font-size: 16px; padding: 10px 14px;
+      white-space: normal; text-align: right; justify-content: flex-start;
+    }
+    .hub-actions { flex-wrap: wrap; }
+    .hub-icon-btn { min-height: 44px; min-width: 44px; font-size: 16px; padding: 10px 14px; flex: 1; }
+    .guide-card { padding: 16px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; font-size: 16px; }
+    .guide-card pre { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+    .guide-card code { word-break: break-word; }
+    .guide-card .tab-btn { display: inline-flex; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="hub-bar">
+  <div class="hub-brand">🏛️ حقيبة ألعاب مستر نصر</div>
+  <div class="current-game" id="currentGameLabel"></div>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="قائمة الألعاب" aria-expanded="false" aria-controls="hubMenu" onclick="toggleMenu()">☰</button>
+  <div class="hub-menu" id="hubMenu">
+    <div class="games-tabs" id="gamesTabs"></div>
+    <div class="hub-actions">
+      <button class="hub-icon-btn" onclick="toggleMenu(false); toggleGuide(true)" title="طريقة إضافة لعبة جديدة">➕ إضافة لعبة</button>
+      <button class="hub-icon-btn" onclick="toggleHubFullScreen()" title="ملء الشاشة">⛶</button>
+    </div>
+  </div>
+</nav>
+
+<iframe id="gameStage" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
+
+<!-- نافذة شرح إضافة ألعاب في المستقبل -->
+<div class="guide-modal" id="guideModal">
+  <div class="guide-card">
+    <h3 style="margin-top:0; color:#fbbf24;">🛠️ كيف تضيف لعبة جديدة للملف مستقبلاً؟</h3>
+    <p>تم بناء هذا الملف بنظام معياري يتيح لك دمج أي لعبة HTML جديدة في ثوانٍ معدودة:</p>
+    <ol>
+      <li>افتح هذا الملف باستخدام المفكرة (Notepad) أو أي محرر أكواد.</li>
+      <li>انسخ كود اللعبة الجديدة بالكامل داخل وسم <code><template id="game-new"> ... </template></code> في قسم القوالب أسفل الصفحة.</li>
+      <li>أضف سطراً جديداً في مصفوفة <code>GAMES_LIST</code> قبل لعبة عجلة الحظ (أو في أي ترتيب تفضله):</li>
+    </ol>
+    <pre>{ id: 'game-new', icon: '🎯', title: 'اسم اللعبة الجديدة' },</pre>
+    <div style="text-align:left; margin-top:14px;">
+      <button class="tab-btn active" onclick="toggleGuide(false)">فهمت، إغلاق ✔</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- 1. اللعبة الأولى: الهرم الاجتماعي (النسخة السريعة) -->
+<!-- ======================================================================= -->
+<template id="game-pyramid-1">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لعبة الهرم الاجتماعي</title>
+<style>
+:root{--bg1:#fff4d6;--bg2:#ffe0a3;--card:#ffffff;--text:#2b2118;--muted:#7a6a58;--line:#e6d3ae;--chip:#fff;--shadow:0 6px 18px rgba(80,50,10,.18);box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 14px 24px;user-select:none;-webkit-user-select:none}
+header{width:100%;max-width:1000px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(22px,3.4vw,36px);font-weight:800}
+.by{margin-top:2px;font-size:clamp(15px,1.9vw,20px);font-weight:700;color:#e4572e}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:8px 14px;background:var(--card);color:var(--text);box-shadow:var(--shadow);cursor:pointer}
+.btn:active{transform:scale(.96)}
+.btn.main{background:#e4572e;color:#fff}
+.stats{width:100%;max-width:1000px;display:flex;gap:12px;align-items:center;margin:10px 0;font-size:18px;font-weight:700}
+.bar{flex:1;height:16px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b9a5a,#8bd450);transition:width .4s}
+.pyramid{width:100%;max-width:820px;display:flex;flex-direction:column;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.tier{min-height:clamp(90px,16vh,140px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 0 10px;color:#fff;transition:filter .2s}
+.tier .name{font-weight:800;font-size:clamp(15px,2.1vw,22px);text-shadow:0 1px 3px rgba(0,0,0,.5);margin-bottom:6px;text-align:center;padding:0 8px}
+.tier .slot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 6%}
+.tier.hover{filter:brightness(1.35) saturate(1.2)}
+.tier.bad{animation:flashbad .5s}
+.tier.good{animation:flashgood .6s}
+@keyframes flashbad{0%,100%{filter:none}30%{filter:brightness(.6) hue-rotate(-30deg) saturate(2)}}
+@keyframes flashgood{0%,100%{filter:none}40%{filter:brightness(1.6)}}
+.bank{width:100%;max-width:1000px;margin-top:16px;background:var(--card);border:3px dashed var(--line);border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:80px}
+.chip{touch-action:none;cursor:grab;background:var(--chip);color:var(--text);border-radius:12px;padding:8px 16px;font-size:clamp(16px,2.2vw,24px);font-weight:800;box-shadow:var(--shadow);border:2px solid var(--line);white-space:nowrap}
+.chip.lift{opacity:.3}
+.chip.ghost{position:fixed;z-index:50;pointer-events:none;cursor:grabbing;transform:scale(1.12) rotate(-3deg);opacity:.95}
+.chip.ok{cursor:default;background:#fff;color:#1f6b3a;font-size:clamp(14px,1.8vw,20px);padding:4px 12px;border-color:#8bd450}
+.chip.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.msg{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:30px;font-size:22px;font-weight:800;color:#fff;z-index:60;pointer-events:none;opacity:0;transition:opacity .2s}
+.msg.show{opacity:1}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+.overlay.show{display:flex}
+.box{background:var(--card);color:var(--text);border-radius:22px;padding:24px;max-width:600px;width:100%;max-height:90vh;overflow:auto;text-align:center;box-shadow:var(--shadow)}
+.conf{position:fixed;top:-20px;font-size:28px;z-index:80;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.ed{text-align:right}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row input[type=text],.row select,.ed textarea{font-family:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg1);color:var(--text)}
+.row input[type=text]{flex:1;min-width:0}
+.row input[type=color]{width:40px;height:34px;border:0;padding:0;background:none}
+.ed textarea{width:100%;height:80px;direction:ltr;font-size:13px}
+.sm{font-family:inherit;border:0;border-radius:8px;padding:6px 10px;font-size:15px;cursor:pointer;background:var(--line);color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title"></h1><div class="by">إعداد وتقديم: مستر نصر عبدالنبي</div></div>
+  <div class="tools">
+    <button class="btn" id="bShuffle">🔀 خلط</button>
+    <button class="btn" id="bReset">🔄 من الأول</button>
+    <button class="btn" id="bSound">🔊</button>
+    <button class="btn" id="bEdit">⚙️ تعديل</button>
+  </div>
+</header>
+<div class="stats"><span>✅ <b id="sOk">0</b>/<b id="sTot">0</b></span><div class="bar"><i id="pb"></i></div><span>❌ <b id="sBad">0</b></span></div>
+<div class="pyramid" id="pyr"></div>
+<div class="bank" id="bank"></div>
+<div class="msg" id="msg"></div>
+<div class="overlay" id="win"><div class="box"><h2>🎉 أحسنت يا أبطال! 🎉</h2><p id="winTxt" style="font-size:20px"></p><button class="btn main" id="bAgain">العب تاني</button></div></div>
+<div class="overlay" id="editor"><div class="box ed">
+  <h2 style="text-align:center">⚙️ تعديل اللعبة</h2>
+  <h3>عنوان اللعبة</h3>
+  <div class="row"><input type="text" id="eTitle"></div>
+  <h3>الطوابق (من القمة للقاعدة)</h3>
+  <div id="eTiers"></div>
+  <button class="sm" id="addTier">➕ إضافة طابق</button>
+  <h3>الكلمات</h3>
+  <div id="eWords"></div>
+  <button class="sm" id="addWord">➕ إضافة كلمة</button>
+  <h3>حفظ / نقل الإعدادات</h3>
+  <textarea id="eJson" placeholder="الصق هنا كود إعدادات محفوظ ثم اضغط استيراد"></textarea>
+  <div class="row" style="margin-top:6px"><button class="sm" id="exp">📤 تصدير</button><button class="sm" id="imp">📥 استيراد</button><button class="sm" id="def">↩ الافتراضي</button></div>
+  <div style="text-align:center;margin-top:14px"><button class="btn main" id="eDone">حفظ وتطبيق ✔</button></div>
+</div></div>
+<script>
+const DEF={title:'الهرم الاجتماعي في مصر القديمة',
+tiers:[{n:'قمة الهرم',c:'#d99a00'},{n:'الطبقة الثانية',c:'#d6492a'},{n:'الطبقة الثالثة',c:'#2a7fa8'},{n:'قاعدة الهرم الاجتماعي',c:'#2f8a50'}],
+words:[['الفرعون',0],['اسرة الفرعون',0],['الوزير',1],['حكام الاقاليم',1],['كبار الكهنة',1],['الموظفون',2],['الفنانون',2],['الحرفيون المهرة',2],['عمال الزراعة',3],['عمال الصناعة',3],['الراعي',3],['الخدم',3]].map(a=>({t:a[0],i:a[1]}))};
+let cfg,state=[],ok=0,bad=0,muted=false,AC=null,KEY='socialPyramidCfg3';
+const $=id=>document.getElementById(id);
+function load(){try{const s=localStorage.getItem(KEY);cfg=s?JSON.parse(s):null}catch(e){cfg=null}if(!cfg||!cfg.tiers)cfg=JSON.parse(JSON.stringify(DEF))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type,v){const a=ctx();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.2,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const sndOk=()=>{tone(660,0,.15);tone(990,.12,.3)};
+const sndBad=()=>{tone(180,0,.35,'sawtooth',.18);tone(140,.12,.35,'sawtooth',.18)};
+const sndWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.4,'triangle',.25));
+const sndPick=()=>tone(440,0,.06,'sine',.1);
+function newGame(shuffle){state=cfg.words.map((w,k)=>({k,t:w.t,i:w.i,done:false}));ok=0;bad=0;if(shuffle!==false)state.sort(()=>Math.random()-.5);render()}
+function render(){
+  $('title').textContent=cfg.title;
+  const n=cfg.tiers.length,p=$('pyr');p.innerHTML='';
+  cfg.tiers.forEach((t,i)=>{
+    const top=.25+.75*i/n,bot=.25+.75*(i+1)/n;
+    const d=document.createElement('div');d.className='tier';d.dataset.i=i;d.style.background=t.c;
+    d.style.clipPath='polygon('+(50-top*50)+'% 0,'+(50+top*50)+'% 0,'+(50+bot*50)+'% 100%,'+(50-bot*50)+'% 100%)';
+    d.innerHTML='<div class="name"></div><div class="slot"></div>';d.querySelector('.name').textContent=t.n;
+    state.filter(w=>w.done&&w.i===i).forEach(w=>{const c=document.createElement('span');c.className='chip ok';c.textContent=w.t;d.querySelector('.slot').appendChild(c)});
+    p.appendChild(d)});
+  const b=$('bank');b.innerHTML='';
+  state.filter(w=>!w.done).forEach(w=>{const c=document.createElement('span');c.className='chip';c.textContent=w.t;c.dataset.k=w.k;c.addEventListener('pointerdown',e=>down(e,w,c));b.appendChild(c)});
+  if(!state.some(w=>!w.done))b.innerHTML='<span style="font-size:20px;font-weight:700;color:var(--muted)">كل الكلمات اتحطت في مكانها ✨</span>';
+  $('sOk').textContent=ok;$('sTot').textContent=state.length;$('sBad').textContent=bad;
+  $('pb').style.width=(state.length?ok/state.length*100:0)+'%';
+}
+function flash(t,txt,col){const m=$('msg');m.textContent=txt;m.style.background=col;m.classList.add('show');clearTimeout(flash.h);flash.h=setTimeout(()=>m.classList.remove('show'),900)}
+let ds=null;
+function down(e,w,el){e.preventDefault();ctx();sndPick();const r=el.getBoundingClientRect();const g=el.cloneNode(true);g.className='chip ghost';document.body.appendChild(g);ds={w,el,g,dx:e.clientX-r.left,dy:e.clientY-r.top,hov:null};el.classList.add('lift');mv(e)}
+function tierAt(x,y){const el=document.elementFromPoint(x,y);return el?el.closest('.tier'):null}
+function mv(e){if(!ds)return;ds.g.style.left=(e.clientX-ds.dx)+'px';ds.g.style.top=(e.clientY-ds.dy)+'px';const t=tierAt(e.clientX,e.clientY);if(t!==ds.hov){if(ds.hov)ds.hov.classList.remove('hover');if(t)t.classList.add('hover');ds.hov=t}}
+function up(e){if(!ds)return;const s=ds;ds=null;s.g.remove();s.el.classList.remove('lift');if(s.hov)s.hov.classList.remove('hover');
+  const t=tierAt(e.clientX,e.clientY);if(!t)return;
+  const i=+t.dataset.i;
+  if(i===s.w.i){s.w.done=true;ok++;sndOk();render();const nt=$('pyr').children[i];nt.classList.add('good');flash(0,'✅ صح! أحسنت','#2f8a50');
+    if(ok===state.length)setTimeout(win,600)}
+  else{bad++;sndBad();$('sBad').textContent=bad;t.classList.add('bad');s.el.classList.add('shake');flash(0,'❌ غلط.. جرب تاني','#d6492a');setTimeout(()=>{t.classList.remove('bad');s.el.classList.remove('shake')},500)}}
+window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+function win(){sndWin();$('winTxt').textContent='رتبتوا '+state.length+' كلمة'+(bad?' وعدد الأخطاء: '+bad:' من غير أي خطأ! 🌟');$('win').classList.add('show');
+  const em=['🎉','⭐','🏺','👑','✨','🔺'];for(let i=0;i<35;i++){const c=document.createElement('div');c.className='conf';c.textContent=em[i%em.length];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}}
+function edRender(){
+  $('eTitle').value=cfg.title;
+  const T=$('eTiers');T.innerHTML='';
+  cfg.tiers.forEach((t,i)=>{const r=document.createElement('div');r.className='row';
+    r.innerHTML='<b>'+(i+1)+'</b><input type="color"><input type="text"><button class="sm">⬆</button><button class="sm">⬇</button><button class="sm">🗑</button>';
+    const [,c,tx,u,d,x]=r.children;c.value=t.c;tx.value=t.n;
+    c.oninput=()=>t.c=c.value;tx.oninput=()=>t.n=tx.value;tx.onchange=edRender;
+    const swap=j=>{if(j<0||j>=cfg.tiers.length)return;[cfg.tiers[i],cfg.tiers[j]]=[cfg.tiers[j],cfg.tiers[i]];cfg.words.forEach(w=>{if(w.i===i)w.i=j;else if(w.i===j)w.i=i});edRender()};
+    u.onclick=()=>swap(i-1);d.onclick=()=>swap(i+1);
+    x.onclick=()=>{if(cfg.tiers.length<=2)return alert('لازم طابقين على الأقل');cfg.tiers.splice(i,1);cfg.words=cfg.words.filter(w=>w.i!==i);cfg.words.forEach(w=>{if(w.i>i)w.i--});edRender()};
+    T.appendChild(r)});
+  const W=$('eWords');W.innerHTML='';
+  cfg.words.forEach((w,k)=>{const r=document.createElement('div');r.className='row';
+    r.innerHTML='<input type="text"><select></select><button class="sm">🗑</button>';
+    const [tx,sel,x]=r.children;tx.value=w.t;tx.oninput=()=>w.t=tx.value;
+    cfg.tiers.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+t.n;sel.appendChild(o)});sel.value=w.i;sel.onchange=()=>w.i=+sel.value;
+    x.onclick=()=>{cfg.words.splice(k,1);edRender()};W.appendChild(r)});
+}
+$('bEdit').onclick=()=>{edRender();$('editor').classList.add('show')};
+$('eTitle').oninput=e=>cfg.title=e.target.value;
+$('addTier').onclick=()=>{cfg.tiers.push({n:'طابق جديد',c:'#7b4fb0'});edRender()};
+$('addWord').onclick=()=>{cfg.words.push({t:'كلمة جديدة',i:0});edRender();$('eWords').lastChild.firstChild.focus()};
+$('eDone').onclick=()=>{cfg.words=cfg.words.filter(w=>w.t.trim());save();$('editor').classList.remove('show');newGame()};
+$('exp').onclick=()=>{$('eJson').value=JSON.stringify(cfg);$('eJson').select()};
+$('imp').onclick=()=>{try{const o=JSON.parse($('eJson').value);if(!o.tiers||!o.words)throw 0;cfg=o;edRender()}catch(e){alert('الكود غير صحيح')}};
+$('def').onclick=()=>{if(confirm('رجوع للإعدادات الافتراضية؟')){cfg=JSON.parse(JSON.stringify(DEF));edRender()}};
+$('bShuffle').onclick=()=>{state.sort(()=>Math.random()-.5);render()};
+$('bReset').onclick=()=>newGame();
+$('bAgain').onclick=()=>{$('win').classList.remove('show');newGame()};
+$('bSound').onclick=()=>{muted=!muted;$('bSound').textContent=muted?'🔇':'🔊'};
+load();newGame();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 2. اللعبة الثانية: تحدي الهرم الاجتماعي (نظام الفرق والمؤقت) -->
+<!-- ======================================================================= -->
+<template id="game-pyramid-2">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي الهرم الاجتماعي</title>
+<style>
+:root{--bg-sand:#fdf6e3;--gold-primary:#d97706;--gold-bright:#f59e0b;--gold-dark:#92400e;--lapis:#1e3a8a;--emerald:#16a34a;--ink:#1e293b}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:0;background-color:var(--bg-sand);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#startScreen{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.start-card{background:var(--bg-sand);border:4px solid var(--gold-bright);border-radius:24px;width:100%;max-width:740px;padding:24px 30px;box-shadow:0 25px 60px rgba(0,0,0,.5);text-align:center}
+.ancient-badge{display:inline-block;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;padding:5px 20px;border-radius:30px;font-weight:bold;margin-bottom:8px}
+.start-card h1{margin:5px 0 14px;font-size:2.1rem;color:var(--lapis)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:right;margin-bottom:16px}
+.setup-box{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:12px 14px}
+.setup-box h3{margin:0 0 8px;font-size:1.05rem;color:var(--gold-dark)}
+.mode-buttons{display:flex;gap:8px;margin-bottom:10px}
+.mode-btn{flex:1;padding:8px;border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;font-weight:bold;cursor:pointer}
+.mode-btn.active{background:var(--lapis);color:#fff;border-color:var(--lapis)}
+.teams-inputs{display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto}
+.team-input-row{display:flex;gap:6px;align-items:center}
+.team-input-row input{flex:1;padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:bold}
+.timer-setting-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:bold;font-size:.92rem}
+.timer-setting-row select{padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:bold}
+.start-actions{display:flex;justify-content:center;gap:12px}
+.btn-start-main{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;padding:12px 36px;border-radius:14px;font-size:1.3rem;font-weight:900;cursor:pointer}
+.btn-edit-start{background:#f59e0b;color:#fff;border:none;padding:12px 20px;border-radius:14px;font-size:1.05rem;font-weight:bold;cursor:pointer}
+header{background:linear-gradient(90deg,#1e3a8a,#1d4ed8,#1e3a8a);color:#fff;padding:8px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold-bright)}
+header h2{margin:0;font-size:1.25rem;color:#fef3c7}
+.timers-hud{display:flex;gap:10px}
+.hud-pill{background:rgba(15,23,42,.55);border:1.5px solid #fbbf24;padding:4px 12px;border-radius:20px;font-weight:bold;color:#fde68a}
+.hud-pill.warning{background:#dc2626;color:#fff}
+.top-controls{display:flex;gap:6px}
+.ctrl-btn{border:none;padding:6px 11px;border-radius:9px;font-size:.88rem;font-weight:bold;cursor:pointer;color:#fff}
+.scoreboard-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:6px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.teams-list-hud{display:flex;gap:8px;flex-wrap:wrap}
+.team-badge{background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:5px 12px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.team-badge.active-turn{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:#d97706}
+main{flex:1;display:grid;grid-template-columns:320px 1fr;gap:14px;padding:12px 16px;overflow:hidden}
+.cards-panel,.pyramid-stage{background:rgba(255,255,255,.92);border:2.5px solid var(--gold-primary);border-radius:18px;padding:12px;display:flex;flex-direction:column;overflow:hidden}
+.panel-header{text-align:center;font-size:1.15rem;font-weight:900;color:var(--lapis);padding-bottom:6px;border-bottom:2px dashed #cbd5e1;margin-bottom:6px}
+.cards-pool{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:4px}
+.word-card{padding:12px 14px;border-radius:14px;font-size:1.1rem;font-weight:800;text-align:center;color:#fff;cursor:grab;touch-action:none}
+.word-card.selected{outline:4px solid #facc15;transform:scale(1.03)}
+.word-card.placed{display:none}
+.pyramid-stage{align-items:center;justify-content:center}
+.pyramid-container{width:100%;max-width:850px;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.pyramid-tier{flex:1;max-height:125px;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;border:3px dashed rgba(255,255,255,.85);cursor:pointer;padding:8px 24px}
+.pyramid-tier.drag-over{transform:scale(1.02);border:4px solid #facc15}
+.tier-badge-num{position:absolute;right:14px;background:rgba(0,0,0,.3);color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.tier-empty-label{color:#fff;font-size:1.2rem;font-weight:800}
+.tier-solved-box{background:#fff;color:#0f172a;padding:8px 20px;border-radius:12px;font-size:1.25rem;font-weight:900;display:flex;align-items:center;gap:10px}
+.btn-remove-tier{background:#fee2e2;color:#dc2626;border:none;border-radius:50%;width:26px;height:26px;font-weight:bold;cursor:pointer}
+footer{background:#0f172a;color:#f8fafc;text-align:center;padding:5px;font-size:1rem;font-weight:bold;border-top:3px solid var(--gold-bright)}
+footer span{color:#fbbf24}
+.toast-banner{position:fixed;top:95px;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:40px;font-size:1.15rem;font-weight:900;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:150}
+.toast-banner.show{opacity:1}
+#victoryModal,#editorModal{position:fixed;inset:0;background:rgba(15,23,42,.8);display:none;align-items:center;justify-content:center;z-index:600;padding:16px}
+.victory-box,.editor-box{background:var(--bg-sand);border:4px solid var(--gold-bright);border-radius:22px;padding:24px;max-width:560px;width:100%;text-align:center}
+.editor-box{background:#fff;text-align:right;max-height:88vh;overflow:auto}
+.tier-edit-row{display:flex;align-items:center;gap:8px;background:#f8fafc;padding:8px;border-radius:10px;margin-bottom:6px}
+.tier-edit-row input{flex:1;padding:7px;border:1px solid #cbd5e1;border-radius:6px}
+.touch-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92}
+@media(max-width:850px){.setup-grid{grid-template-columns:1fr}main{grid-template-columns:1fr;grid-template-rows:170px 1fr}.cards-pool{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="startScreen">
+  <div class="start-card">
+    <div class="ancient-badge">𓂀 الدراسات الاجتماعية والتاريخ 𓂀</div>
+    <h1 id="startGameTitle">🏛️ تحدي الهرم الاجتماعي</h1>
+    <div class="setup-grid">
+      <div class="setup-box">
+        <h3>👥 نظام اللعب والفرق</h3>
+        <div class="mode-buttons">
+          <button type="button" id="btnModeTeams" class="mode-btn active" onclick="setGameMode('teams')">منافسة فرق</button>
+          <button type="button" id="btnModeSolo" class="mode-btn" onclick="setGameMode('solo')">لعب فردي</button>
+        </div>
+        <div id="teamsInputsContainer" class="teams-inputs"></div>
+        <button type="button" id="btnAddTeam" style="margin-top:6px;width:100%;padding:6px;border-radius:8px;border:none;background:#e0f2fe;color:#0369a1;font-weight:bold;cursor:pointer" onclick="addTeamInput()">➕ إضافة فريق</button>
+      </div>
+      <div class="setup-box">
+        <h3>⏱️ إعدادات الوقت</h3>
+        <div class="timer-setting-row"><span>مؤقت الجولة:</span><select id="roundTimerSelect"><option value="0">بدون مؤقت</option><option value="60">60 ث</option><option value="120" selected>120 ث</option><option value="180">180 ث</option></select></div>
+        <div class="timer-setting-row"><span>مؤقت السؤال:</span><select id="questionTimerSelect"><option value="0">إيقاف</option><option value="15">15 ث</option><option value="20" selected>20 ث</option><option value="30">30 ث</option></select></div>
+        <div class="timer-setting-row"><span>الصوت:</span><input type="checkbox" id="soundToggleCheck" checked></div>
+      </div>
+    </div>
+    <div class="start-actions">
+      <button type="button" class="btn-start-main" onclick="startChallenge()">🚀 ابدأ التحدي</button>
+      <button type="button" class="btn-edit-start" onclick="openEditor()">⚙️ تعديل الطبقات</button>
+    </div>
+  </div>
+</div>
+<header>
+  <h2 id="headerTitle">🏛️ تحدي الهرم الاجتماعي</h2>
+  <div class="timers-hud">
+    <div id="roundTimerHud" class="hud-pill" style="display:none">⏳ <span id="roundTimeVal">02:00</span></div>
+    <div id="questionTimerHud" class="hud-pill" style="display:none">⚡ <span id="questionTimeVal">20</span> ث</div>
+  </div>
+  <div class="top-controls">
+    <button class="ctrl-btn" style="background:#f59e0b" onclick="openEditor()">⚙️ الطبقات</button>
+    <button class="ctrl-btn" style="background:#0ea5e9" onclick="restartCurrentRound()">🔄 إعادة</button>
+    <button class="ctrl-btn" style="background:#10b981" onclick="revealSolution()">👁️ الحل</button>
+    <button class="ctrl-btn" style="background:#6366f1" onclick="backToStart()">🏠 الإعدادات</button>
+  </div>
+</header>
+<div class="scoreboard-bar"><div id="teamsListHud" class="teams-list-hud"></div><div id="turnIndicator" style="font-weight:900;color:#b45309"></div></div>
+<div id="toastBanner" class="toast-banner"></div>
+<main>
+  <section class="cards-panel"><div class="panel-header">🗂️ بطاقات طبقات المجتمع</div><div id="cardsPool" class="cards-pool"></div></section>
+  <section class="pyramid-stage"><div id="pyramidContainer" class="pyramid-container"></div></section>
+</main>
+<footer>إعداد وتصميم: <span>مستر / نصر عبدالنبي</span></footer>
+<div id="victoryModal"><div class="victory-box"><h2>🏆 انتهى التحدي!</h2><div id="winnerAnnounce" style="font-size:1.3rem;font-weight:bold;margin:12px 0"></div><div id="finalStandings" style="margin-bottom:16px"></div><button class="ctrl-btn" style="background:#16a34a;padding:10px 22px;font-size:1.1rem" onclick="restartCurrentRound()">🔄 جولة جديدة</button> <button class="ctrl-btn" style="background:#1e3a8a;padding:10px 22px;font-size:1.1rem" onclick="backToStart()">⚙️ تغيير الفرق</button></div></div>
+<div id="editorModal"><div class="editor-box"><h3>⚙️ تعديل الطبقات</h3><input type="text" id="edGameTitle" style="width:100%;padding:8px;margin-bottom:10px"><div id="tiersEditorList"></div><button type="button" onclick="addTierEditorRow()">➕ إضافة طابق</button><div style="margin-top:14px;display:flex;justify-content:space-between"><button type="button" onclick="restoreDefaults()">افتراضي</button><div><button type="button" onclick="closeEditor()">إلغاء</button> <button type="button" style="background:#16a34a;color:#fff;padding:8px 16px;border:none;border-radius:8px" onclick="saveEditor()">💾 حفظ</button></div></div></div></div>
+<script>
+const defaultPyramid={title:"🏛️ تحدي الهرم الاجتماعي في مصر القديمة",tiers:["الفرعون وأسرته","الوزير وكبار الكهنة وحكام الأقاليم","صغار الموظفين والتجار وأصحاب الحرف المتميزون","عمال الزراعة والحرفيون والرعاة"]};
+const tierGradients=["linear-gradient(135deg,#d97706,#f59e0b)","linear-gradient(135deg,#1d4ed8,#3b82f6)","linear-gradient(135deg,#0d9488,#14b8a6)","linear-gradient(135deg,#7e22ce,#a855f7)","linear-gradient(135deg,#be123c,#f43f5e)"];
+const cardColors=["linear-gradient(135deg,#2563eb,#1d4ed8)","linear-gradient(135deg,#d97706,#b45309)","linear-gradient(135deg,#0d9488,#0f766e)","linear-gradient(135deg,#7c3aed,#6d28d9)"];
+let pyramidData=JSON.parse(localStorage.getItem("socialPyramidPro_v1"))||JSON.parse(JSON.stringify(defaultPyramid));
+let gameMode='teams',teams=[],currentTurn=0,placedTiers={},selectedWord=null,roundDuration=120,roundRemaining=0,roundInterval=null,questionDuration=20,questionRemaining=0,questionInterval=null,questionStartTime=0;
+const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+function playSound(t){if(!document.getElementById("soundToggleCheck").checked)return;if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const n=audioCtx.currentTime;o.frequency.value=t==='correct'?660:160;g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.01,n+.3);o.start(n);o.stop(n+.3)}
+function initStartScreen(){setGameMode('teams')}
+function setGameMode(m){gameMode=m;document.getElementById("btnModeTeams").classList.toggle("active",m==='teams');document.getElementById("btnModeSolo").classList.toggle("active",m==='solo');const c=document.getElementById("teamsInputsContainer");c.innerHTML="";if(m==='solo'){document.getElementById("btnAddTeam").style.display="none";addTeamInput("الطالب البطل")}else{document.getElementById("btnAddTeam").style.display="block";addTeamInput("فريق الفراعنة");addTeamInput("فريق النيل")}}
+function addTeamInput(d=""){const c=document.getElementById("teamsInputsContainer"),i=c.children.length+1,r=document.createElement("div");r.className="team-input-row";r.innerHTML=`<input type="text" value="${d||'فريق '+i}">`;c.appendChild(r)}
+function startChallenge(){teams=[];document.querySelectorAll("#teamsInputsContainer input").forEach((inp,i)=>teams.push({name:inp.value.trim()||'متسابق '+(i+1),score:0,correct:0,wrong:0,streak:0}));roundDuration=parseInt(document.getElementById("roundTimerSelect").value);questionDuration=parseInt(document.getElementById("questionTimerSelect").value);document.getElementById("startScreen").style.display="none";restartCurrentRound()}
+function backToStart(){clearInterval(roundInterval);clearInterval(questionInterval);document.getElementById("victoryModal").style.display="none";document.getElementById("startScreen").style.display="flex"}
+function startTimers(){clearInterval(roundInterval);clearInterval(questionInterval);const rh=document.getElementById("roundTimerHud");if(roundDuration>0){rh.style.display="flex";roundRemaining=roundDuration;updateR();roundInterval=setInterval(()=>{roundRemaining--;updateR();if(roundRemaining<=0)finishRound("انتهى وقت الجولة!")},1000)}else rh.style.display="none";resetQ()}
+function updateR(){const m=Math.floor(roundRemaining/60),s=roundRemaining%60;document.getElementById("roundTimeVal").textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+function resetQ(){clearInterval(questionInterval);questionStartTime=Date.now();const qh=document.getElementById("questionTimerHud");if(questionDuration>0){qh.style.display="flex";questionRemaining=questionDuration;document.getElementById("questionTimeVal").textContent=questionRemaining;questionInterval=setInterval(()=>{questionRemaining--;document.getElementById("questionTimeVal").textContent=questionRemaining;if(questionRemaining<=0){playSound('wrong');showToast("⏰ انتهى وقت السؤال!",false);if(teams.length>1){currentTurn=(currentTurn+1)%teams.length;renderScoreboard()}resetQ()}},1000)}else qh.style.display="none"}
+function restartCurrentRound(){document.getElementById("victoryModal").style.display="none";placedTiers={};selectedWord=null;currentTurn=0;teams.forEach(t=>{t.score=0;t.correct=0;t.wrong=0;t.streak=0});renderScoreboard();renderBoard();startTimers()}
+function renderScoreboard(){const l=document.getElementById("teamsListHud");l.innerHTML="";teams.forEach((t,idx)=>{const b=document.createElement("div");b.className="team-badge"+(idx===currentTurn?" active-turn":"");b.onclick=()=>{currentTurn=idx;renderScoreboard()};b.innerHTML=`<b>${t.name}</b> <span>⭐${t.score}</span>`;l.appendChild(b)});document.getElementById("turnIndicator").textContent=teams.length>1?`الدور: ${teams[currentTurn].name}`:""}
+function renderBoard(){document.getElementById("headerTitle").textContent=pyramidData.title;const pool=document.getElementById("cardsPool"),pyr=document.getElementById("pyramidContainer");pool.innerHTML="";pyr.innerHTML="";const placed=Object.values(placedTiers);[...pyramidData.tiers].sort(()=>Math.random()-.5).forEach((w,idx)=>{const c=document.createElement("div");c.className="word-card";c.textContent=w;c.style.background=cardColors[idx%cardColors.length];c.draggable=true;if(placed.includes(w))c.classList.add("placed");c.onclick=()=>{document.querySelectorAll(".word-card").forEach(x=>x.classList.remove("selected"));selectedWord=selectedWord===w?null:w;if(selectedWord)c.classList.add("selected")};c.ondragstart=e=>{selectedWord=w;e.dataTransfer.setData("text/plain",w)};pool.appendChild(c)});const tot=pyramidData.tiers.length;pyramidData.tiers.forEach((w,i)=>{const t=document.createElement("div");t.className="pyramid-tier";t.style.width=(tot===1?75:36+(64*(i/(tot-1))))+"%";t.style.background=tierGradients[i%tierGradients.length];t.innerHTML=`<div class="tier-badge-num">${i+1}</div>`;if(placedTiers[i]){t.innerHTML+=`<div class="tier-solved-box"><span>✅ ${placedTiers[i]}</span><button class="btn-remove-tier" onclick="event.stopPropagation();delete placedTiers[${i}];renderBoard()">✖</button></div>`}else{t.innerHTML+=`<div class="tier-empty-label">الطابق ${i+1}</div>`}t.onclick=()=>{if(selectedWord&&!placedTiers[i])evalAns(i,selectedWord)};t.ondragover=e=>e.preventDefault();t.ondrop=e=>{e.preventDefault();const dw=e.dataTransfer.getData("text/plain")||selectedWord;if(dw&&!placedTiers[i])evalAns(i,dw)};pyr.appendChild(t)})}
+function evalAns(i,w){const at=teams[currentTurn];if(w===pyramidData.tiers[i]){placedTiers[i]=w;selectedWord=null;at.score+=10;at.correct++;playSound('correct');showToast("إجابة صحيحة! +10 👏",true);renderBoard();renderScoreboard();if(Object.keys(placedTiers).length===pyramidData.tiers.length)setTimeout(()=>finishRound("اكتمل الهرم بنجاح!"),400);else{if(teams.length>1){currentTurn=(currentTurn+1)%teams.length;renderScoreboard()}resetQ()}}else{at.wrong++;playSound('wrong');showToast("حاول مرة أخرى 💡",false);renderScoreboard()}}
+function revealSolution(){pyramidData.tiers.forEach((w,i)=>placedTiers[i]=w);renderBoard()}
+function showToast(m,ok){const b=document.getElementById("toastBanner");b.textContent=m;b.style.background=ok?"#16a34a":"#ea580c";b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1800)}
+function finishRound(r){clearInterval(roundInterval);clearInterval(questionInterval);const s=[...teams].sort((a,b)=>b.score-a.score);document.getElementById("winnerAnnounce").textContent=`👑 الفائز: ${s[0].name} (${s[0].score} نقطة)`;document.getElementById("victoryModal").style.display="flex"}
+function openEditor(){document.getElementById("edGameTitle").value=pyramidData.title;const l=document.getElementById("tiersEditorList");l.innerHTML="";pyramidData.tiers.forEach(t=>addTierEditorRow(t));document.getElementById("editorModal").style.display="flex"}
+function addTierEditorRow(v=""){const l=document.getElementById("tiersEditorList"),r=document.createElement("div");r.className="tier-edit-row";r.innerHTML=`<input type="text" value="${v}"><button type="button" onclick="this.parentElement.remove()">🗑️</button>`;l.appendChild(r)}
+function closeEditor(){document.getElementById("editorModal").style.display="none"}
+function saveEditor(){const nt=[];document.querySelectorAll("#tiersEditorList input").forEach(i=>{if(i.value.trim())nt.push(i.value.trim())});if(nt.length<2)return alert("طابقين على الأقل");pyramidData={title:document.getElementById("edGameTitle").value||defaultPyramid.title,tiers:nt};localStorage.setItem("socialPyramidPro_v1",JSON.stringify(pyramidData));closeEditor();if(document.getElementById("startScreen").style.display==="none")restartCurrentRound()}
+function restoreDefaults(){pyramidData=JSON.parse(JSON.stringify(defaultPyramid));openEditor()}
+initStartScreen();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 3. اللعبة الثالثة: محكمة العدالة الاجتماعية وقوانين حور محب -->
+<!-- ======================================================================= -->
+<template id="game-maat">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محكمة العدالة الاجتماعية وقوانين حور محب</title>
+<style>
+:root{--marble-card:#fff;--lapis-dark:#0c4a6e;--gold-bright:#f59e0b}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:0;background:linear-gradient(180deg,#e0f2fe 0%,#f8fafc 45%,#e2e8f0 100%);color:#0f172a;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(135deg,#0c4a6e,#0369a1);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--gold-bright)}
+header h1{margin:0;font-size:1.3rem}
+.maat-meter{background:rgba(255,255,255,.15);border:1.5px solid #bae6fd;padding:5px 16px;border-radius:30px;font-weight:bold}
+.controls{display:flex;gap:8px}
+button{border:none;padding:7px 13px;border-radius:10px;font-size:.9rem;font-weight:bold;cursor:pointer}
+.btn-edit{background:#f59e0b;color:#fff}.btn-reset{background:#0ea5e9;color:#fff}.btn-solve{background:#10b981;color:#fff}
+main{flex:1;display:flex;flex-direction:column;padding:12px 20px;gap:12px;overflow:hidden}
+.docket-stage{background:#fff;border:2.5px solid #0284c7;border-radius:18px;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.docket-top{display:flex;justify-content:space-between;font-weight:bold;color:var(--lapis-dark)}
+.cases-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:140px;overflow-y:auto}
+.case-card{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:2px solid #0284c7;color:#0c4a6e;padding:8px 14px;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;max-width:330px;text-align:center}
+.case-card.selected{background:#fde047;border-color:#ca8a04;transform:scale(1.04)}
+.case-card.placed{display:none}
+.pillars-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;overflow-y:auto}
+.pillar-box{background:#fff;border-radius:18px;border:2.5px solid #cbd5e1;display:flex;flex-direction:column;overflow:hidden;cursor:pointer}
+.pillar-header{padding:11px;color:#fff;font-size:1.15rem;font-weight:900;text-align:center}
+.pillar-sub{background:#f8fafc;color:#475569;font-size:.82rem;font-weight:bold;text-align:center;padding:4px;border-bottom:1px solid #e2e8f0}
+.pillar-items-zone{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.empty-zone-hint{flex:1;border:2px dashed #94a3b8;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:bold;padding:12px;text-align:center}
+.verdict-item{background:#ecfdf5;border:2px solid #10b981;color:#064e3b;border-radius:10px;padding:8px 10px;font-size:.92rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.btn-undo{background:#fee2e2;color:#dc2626;border-radius:50%;min-width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center}
+footer{background:#0c4a6e;color:#f0f9ff;border-top:3px solid var(--gold-bright);padding:6px;text-align:center;font-weight:bold}
+footer span{color:#fde047}
+.feedback-banner{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:40px;font-weight:bold;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:100}
+.feedback-banner.show{opacity:1}
+.victory-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(12,74,110,.82);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.victory-card,.modal-box{background:#fff;border:4px solid var(--gold-bright);padding:26px;border-radius:22px;text-align:center;max-width:650px;width:100%;max-height:88vh;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="headerTitle">⚖️ محكمة العدالة الاجتماعية وقوانين حور محب</h1>
+  <div id="maatMeter" class="maat-meter">🪶 ميزان ماعت: 0 / 8</div>
+  <div class="controls">
+    <button class="btn-edit" onclick="openEditor()">⚙️ تعديل</button>
+    <button class="btn-reset" onclick="resetGame()">🔄 إعادة</button>
+    <button class="btn-solve" onclick="showSolution()">👁️ الحل</button>
+  </div>
+</header>
+<div id="feedbackBanner" class="feedback-banner"></div>
+<main>
+  <section class="docket-stage">
+    <div class="docket-top"><span>📜 اضغط على البطاقة ثم اضغط على الركن المناسب (أو اسحبها)</span><span id="remainBadge"></span></div>
+    <div id="casesStrip" class="cases-strip"></div>
+  </section>
+  <section id="pillarsGrid" class="pillars-grid"></section>
+</main>
+<footer>إعداد وتصميم: <span>مستر / نصر عبدالنبي</span></footer>
+<div id="victoryOverlay" class="victory-overlay"><div class="victory-card"><h2>⚖️ تحققت العدالة الاجتماعية!</h2><p>أحسنت يا قاضي الفراعنة، لقد صنّفت جميع القوانين بدقة.</p><button class="btn-edit" onclick="document.getElementById('victoryOverlay').style.display='none';resetGame()">🔄 جولة جديدة</button></div></div>
+<div id="editorModal" class="modal-overlay"><div class="modal-box" style="text-align:right"><h3>⚙️ تعديل أركان اللعبة</h3><input type="text" id="edTitleInput" style="width:100%;padding:8px;margin-bottom:10px"><div id="pillarsEditorContainer"></div><div style="margin-top:12px;display:flex;justify-content:space-between"><button onclick="restoreDefaultData()">افتراضي</button><div><button onclick="closeEditor()">إلغاء</button> <button class="btn-solve" onclick="saveEditorChanges()">💾 حفظ</button></div></div></div></div>
+<script>
+const defaultData={title:"⚖️ محكمة العدالة الاجتماعية وقوانين حور محب",pillars:[{name:"📜 من قوانين حور محب",subtitle:"لتحقيق الاستقرار ومواجهة الظلم والفساد",items:["معاقبة من يظلم الفلاحين وما يقوم به موظفو الضرائب من تلاعب","معاقبة الذين يقترفون الجرائم في حق الشعب","منع القسوة وكثرة العمل على الأرقاء"]},{name:"🪶 الدولة ورمز العدالة (ماعت)",subtitle:"جهود الحكام وشعار المحاكم المصرية",items:["سعى حكام الدولة الوسطى لإعلاء قيمة الفرد وكرامته في تعليماتهم للوزراء","الإلهة (ماعت) تعني العدل والصدق وكانت شعار المحاكم المصرية","العدل أساس الملك لتحقيق الاستقرار والأمن ومنع الغش واستغلال النفوذ"]},{name:"🤝 دور الحكماء والمجتمع المدني",subtitle:"مشاركة المجتمع بجانب القوانين",items:["نصائح حكماء المجتمع لمواجهة الفساد والرشوة والمحسوبية","مشاركة أبناء المجتمع في مساعدة الآخرين وسد احتياجاتهم (المجتمع المدني)"]}]};
+const pillarColors=["linear-gradient(135deg,#b45309,#d97706)","linear-gradient(135deg,#0369a1,#0284c7)","linear-gradient(135deg,#047857,#10b981)"];
+let gameData=JSON.parse(localStorage.getItem("maatJusticeGame_v1"))||JSON.parse(JSON.stringify(defaultData)),placedMap={},selectedCaseText=null;
+function showFeedback(m,ok){const b=document.getElementById("feedbackBanner");b.textContent=m;b.style.background=ok?"#059669":"#dc2626";b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1600)}
+function renderGame(){document.getElementById("headerTitle").textContent=gameData.title;const cs=document.getElementById("casesStrip"),pg=document.getElementById("pillarsGrid");cs.innerHTML="";pg.innerHTML="";let all=[];gameData.pillars.forEach((p,pi)=>p.items.forEach(t=>all.push({text:t,pi})));const s=Object.keys(placedMap).length,tot=all.length;document.getElementById("maatMeter").textContent=`🪶 ميزان ماعت: ${s} / ${tot}`;document.getElementById("remainBadge").textContent=`المتبقي: ${tot-s}`;[...all].sort(()=>Math.random()-.5).forEach(it=>{const c=document.createElement("div");c.className="case-card";c.textContent=it.text;c.draggable=true;if(placedMap[it.text]!==undefined)c.classList.add("placed");c.onclick=()=>{document.querySelectorAll(".case-card").forEach(x=>x.classList.remove("selected"));selectedCaseText=selectedCaseText===it.text?null:it.text;if(selectedCaseText)c.classList.add("selected")};c.ondragstart=e=>{selectedCaseText=it.text;e.dataTransfer.setData("text/plain",it.text)};cs.appendChild(c)});gameData.pillars.forEach((p,pi)=>{const box=document.createElement("div");box.className="pillar-box";box.innerHTML=`<div class="pillar-header" style="background:${pillarColors[pi%pillarColors.length]}">${p.name}</div><div class="pillar-sub">${p.subtitle||''}</div>`;const z=document.createElement("div");z.className="pillar-items-zone";const ph=p.items.filter(t=>placedMap[t]===pi);if(!ph.length)z.innerHTML=`<div class="empty-zone-hint">اضغط هنا لوضع البطاقات (${p.items.length})</div>`;else ph.forEach(t=>{const r=document.createElement("div");r.className="verdict-item";r.innerHTML=`<span>⚖️ ${t}</span><button class="btn-undo">✖</button>`;r.querySelector("button").onclick=e=>{e.stopPropagation();delete placedMap[t];renderGame()};z.appendChild(r)});box.onclick=()=>{if(selectedCaseText)verify(pi,selectedCaseText)};box.ondragover=e=>e.preventDefault();box.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData("text/plain")||selectedCaseText;if(t)verify(pi,t)};box.appendChild(z);pg.appendChild(box)})}
+function verify(pi,t){if(gameData.pillars[pi].items.includes(t)){placedMap[t]=pi;selectedCaseText=null;showFeedback("حكم صحيح! ⚖️",true);renderGame();let tot=0;gameData.pillars.forEach(p=>tot+=p.items.length);if(Object.keys(placedMap).length===tot)setTimeout(()=>document.getElementById("victoryOverlay").style.display="flex",350)}else showFeedback("حاول مرة أخرى ❌",false)}
+function resetGame(){placedMap={};selectedCaseText=null;renderGame()}
+function showSolution(){gameData.pillars.forEach((p,pi)=>p.items.forEach(t=>placedMap[t]=pi));renderGame()}
+function openEditor(){document.getElementById("edTitleInput").value=gameData.title;const c=document.getElementById("pillarsEditorContainer");c.innerHTML="";gameData.pillars.forEach((p,i)=>{c.innerHTML+=`<div style="border:1px solid #ccc;padding:8px;margin-bottom:8px;border-radius:8px"><input class="pn" value="${p.name}" style="width:100%;font-weight:bold;margin-bottom:4px"><textarea class="pi" style="width:100%;height:70px">${p.items.join('\n')}</textarea></div>`});document.getElementById("editorModal").style.display="flex"}
+function closeEditor(){document.getElementById("editorModal").style.display="none"}
+function saveEditorChanges(){const pns=document.querySelectorAll(".pn"),pis=document.querySelectorAll(".pi"),np=[];pns.forEach((n,i)=>{const items=pis[i].value.split('\n').map(x=>x.trim()).filter(Boolean);if(n.value.trim()&&items.length)np.push({name:n.value.trim(),subtitle:gameData.pillars[i]?.subtitle||"",items})});if(np.length>=2){gameData={title:document.getElementById("edTitleInput").value||defaultData.title,pillars:np};localStorage.setItem("maatJusticeGame_v1",JSON.stringify(gameData));closeEditor();resetGame()}}
+function restoreDefaultData(){gameData=JSON.parse(JSON.stringify(defaultData));openEditor()}
+renderGame();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 4. اللعبة الرابعة: الأسرة وتقاليد الزواج -->
+<!-- ======================================================================= -->
+<template id="game-family">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الأسرة وتقاليد الزواج في مصر القديمة</title>
+<style>
+:root{--gold:#f59e0b;--gold-light:#fef3c7}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:0;background:radial-gradient(circle at center,#27272a 0%,#09090b 100%);color:#fafafa;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(90deg,#4c0519,#881337,#4c0519);border-bottom:3px solid var(--gold);padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.3rem;color:var(--gold-light)}
+.stats-pill{background:rgba(0,0,0,.45);border:1.5px solid var(--gold);padding:5px 15px;border-radius:30px;font-weight:bold;color:#fde68a}
+.controls{display:flex;gap:8px}
+button{border:none;padding:7px 13px;border-radius:10px;font-size:.9rem;font-weight:bold;cursor:pointer}
+.btn-edit{background:#f59e0b;color:#fff}.btn-reset{background:#0284c7;color:#fff}.btn-solve{background:#10b981;color:#fff}
+main{flex:1;display:grid;grid-template-columns:320px 1fr;gap:14px;padding:12px 18px;overflow:hidden}
+.bank-panel,.stone-board{background:rgba(39,39,42,.85);border:2px solid var(--gold);border-radius:18px;padding:12px;display:flex;flex-direction:column;overflow:hidden}
+.bank-title{text-align:center;font-size:1.15rem;font-weight:bold;color:#fde68a;padding-bottom:6px;border-bottom:2px dashed rgba(245,158,11,.4);margin-bottom:6px}
+.cards-pool{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:4px}
+.cartouche-chip{background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#451a03;border:3px solid #d97706;border-radius:22px;padding:9px 14px;font-size:.95rem;font-weight:800;text-align:center;cursor:pointer}
+.cartouche-chip.selected{background:#fde047;transform:scale(1.03)}
+.cartouche-chip.placed{display:none}
+.stone-board{justify-content:space-between;gap:10px;overflow-y:auto}
+.section-box{background:rgba(24,24,27,.75);border:1.5px solid rgba(245,158,11,.4);border-radius:14px;padding:10px 14px}
+.section-badge{display:inline-block;background:var(--gold);color:#18181b;font-weight:900;padding:3px 12px;border-radius:20px;font-size:.9rem;margin-bottom:8px}
+.sentence-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:1.08rem;font-weight:bold;line-height:1.7}
+.inline-slot{display:inline-flex;align-items:center;justify-content:center;min-width:180px;min-height:38px;padding:4px 12px;border-radius:20px;border:2px dashed #fbbf24;background:rgba(251,191,36,.12);color:#fde68a;cursor:pointer}
+.traditions-header{background:linear-gradient(135deg,#be185d,#ec4899);color:#fff;padding:8px 24px;border-radius:12px;font-size:1.15rem;font-weight:900;text-align:center;margin-bottom:8px}
+.traditions-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tradition-slot{min-height:75px;border-radius:14px;border:2.5px dashed #f472b6;background:rgba(131,24,67,.25);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;cursor:pointer}
+.filled-badge{width:100%;background:#dcfce7;border:2px solid #16a34a;color:#052e16;border-radius:12px;padding:6px 10px;font-size:.95rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.btn-remove{background:#dc2626;color:#fff;border-radius:50%;min-width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center}
+footer{background:#09090b;border-top:2px solid var(--gold);padding:6px;text-align:center;font-weight:bold}
+footer span{color:#fbbf24}
+.feedback-banner{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:40px;font-weight:bold;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:100}
+.feedback-banner.show{opacity:1}
+.victory-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(9,9,11,.85);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.victory-card,.modal-box{background:#18181b;border:3px solid var(--gold);padding:26px;border-radius:22px;text-align:center;max-width:600px;width:100%}
+.modal-box{background:#fff;color:#18181b;text-align:right;max-height:88vh;overflow:auto}
+.modal-box input{width:100%;padding:7px;margin:4px 0 8px;border:1px solid #ccc;border-radius:6px}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:160px 1fr}.cards-pool{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="headerTitle">🏛️ مظاهر الحياة الاجتماعية: الأسرة وتقاليد الزواج</h1>
+  <div id="statsPill" class="stats-pill">⭐ الإنجاز: 0 / 6</div>
+  <div class="controls">
+    <button class="btn-edit" onclick="openEditor()">⚙️ تعديل</button>
+    <button class="btn-reset" onclick="resetGame()">🔄 إعادة</button>
+    <button class="btn-solve" onclick="showSolution()">👁️ الحل</button>
+  </div>
+</header>
+<div id="feedbackBanner" class="feedback-banner"></div>
+<main>
+  <section class="bank-panel"><div class="bank-title">🏺 خراطيش المعلومات</div><div id="cardsPool" class="cards-pool"></div></section>
+  <section class="stone-board">
+    <div class="section-box"><div class="section-badge">1️⃣ مكانة الأسرة والزواج</div><div class="sentence-row"><span>نظر قدماء المصريين للزواج باعتباره</span><div class="inline-slot" data-slot-id="s1">اسحب الصفة هنا</div><span>، ففي الأسرة يشعر الإنسان بـ</span><div class="inline-slot" data-slot-id="s2">اسحب الشعور هنا</div></div></div>
+    <div class="section-box"><div class="traditions-header">2️⃣ من تقاليد الزواج عند المصري القديم</div><div class="traditions-grid"><div class="tradition-slot" data-slot-id="t1">التقليد الأول</div><div class="tradition-slot" data-slot-id="t2">التقليد الثاني</div><div class="tradition-slot" data-slot-id="t3">التقليد الثالث</div></div></div>
+    <div class="section-box"><div class="section-badge">3️⃣ الحياة الأسرية بعد الزواج</div><div class="sentence-row"><span>وبعد الزواج يتقاسم الزوجان المهام والمسئوليات؛ وذلك لكي</span><div class="inline-slot" data-slot-id="s3">اسحب الهدف هنا</div></div></div>
+  </section>
+</main>
+<footer>إعداد وتصميم: <span>مستر / نصر عبدالنبي</span></footer>
+<div id="victoryOverlay" class="victory-overlay"><div class="victory-card"><h2 style="color:#fbbf24">🏆 أحسنت يا بطل!</h2><p>أتقنت درس الأسرة وتقاليد الزواج بنجاح.</p><button class="btn-edit" onclick="document.getElementById('victoryOverlay').style.display='none';resetGame()">🔄 جولة جديدة</button></div></div>
+<div id="editorModal" class="modal-overlay"><div class="modal-box"><h3>⚙️ تعديل النصوص</h3><label>الفراغات الثلاثة:</label><input id="edS1"><input id="edS2"><input id="edS3"><label>تقاليد الزواج الثلاثة:</label><input id="edT1"><input id="edT2"><input id="edT3"><label>المشتتات:</label><input id="edD1"><input id="edD2"><div style="display:flex;justify-content:space-between;margin-top:10px"><button onclick="restoreDefaultData()">افتراضي</button><div><button onclick="closeEditor()">إلغاء</button> <button class="btn-solve" onclick="saveEditorChanges()">💾 حفظ</button></div></div></div></div>
+<script>
+const defaultData={title:"🏛️ مظاهر الحياة الاجتماعية: الأسرة وتقاليد الزواج",s1:"رباطاً مقدساً",s2:"الراحة والاستقرار والهدوء",s3:"تسير الأمور في سهولة ويسر",traditions:["اقتسام عائلتا العروسين تكاليف الزواج","إقامة الاحتفالات والولائم","تقديم الهدايا للعروسين من الأقارب والأصدقاء"],distractors:["تحمل الزوج وحده جميع تكاليف الزواج","انفراد الزوج بجميع القرارات دون مشاركة"]};
+let gameData=JSON.parse(localStorage.getItem("familyMarriageGame_v1"))||JSON.parse(JSON.stringify(defaultData)),placedState={},selectedText=null;
+function showFeedback(m,ok){const b=document.getElementById("feedbackBanner");b.textContent=m;b.style.background=ok?"#059669":"#dc2626";b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1600)}
+function renderGame(){document.getElementById("statsPill").textContent=`⭐ الإنجاز: ${Object.keys(placedState).length} / 6`;const pool=document.getElementById("cardsPool");pool.innerHTML="";const all=[gameData.s1,gameData.s2,gameData.s3,...gameData.traditions,...gameData.distractors.filter(Boolean)],pv=Object.values(placedState);[...all].sort(()=>Math.random()-.5).forEach(t=>{const c=document.createElement("div");c.className="cartouche-chip";c.textContent=t;c.draggable=true;if(pv.includes(t))c.classList.add("placed");c.onclick=()=>{document.querySelectorAll(".cartouche-chip").forEach(x=>x.classList.remove("selected"));selectedText=selectedText===t?null:t;if(selectedText)c.classList.add("selected")};c.ondragstart=e=>{selectedText=t;e.dataTransfer.setData("text/plain",t)};pool.appendChild(c)});const hints={s1:"اسحب الصفة هنا",s2:"اسحب الشعور هنا",s3:"اسحب الهدف هنا",t1:"التقليد الأول",t2:"التقليد الثاني",t3:"التقليد الثالث"};document.querySelectorAll("[data-slot-id]").forEach(s=>{const id=s.dataset.slotId;if(placedState[id]){s.innerHTML=`<div class="filled-badge"><span>✅ ${placedState[id]}</span><button class="btn-remove">✖</button></div>`;s.querySelector("button").onclick=e=>{e.stopPropagation();delete placedState[id];renderGame()}}else s.textContent=hints[id];s.onclick=()=>{if(selectedText&&!placedState[id])valDrop(id,selectedText)};s.ondragover=e=>e.preventDefault();s.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData("text/plain")||selectedText;if(t&&!placedState[id])valDrop(id,t)}})}
+function valDrop(id,t){let ok=(id==="s1"&&t===gameData.s1)||(id==="s2"&&t===gameData.s2)||(id==="s3"&&t===gameData.s3)||(id.startsWith("t")&&gameData.traditions.includes(t));if(ok){placedState[id]=t;selectedText=null;showFeedback("ممتاز! إجابة صحيحة 👏",true);renderGame();if(Object.keys(placedState).length===6)setTimeout(()=>document.getElementById("victoryOverlay").style.display="flex",350)}else showFeedback(gameData.distractors.includes(t)?"انتبه! بطاقة مضللة ⚠️":"المكان غير مناسب ❌",false)}
+function resetGame(){placedState={};selectedText=null;renderGame()}
+function showSolution(){placedState={s1:gameData.s1,s2:gameData.s2,s3:gameData.s3,t1:gameData.traditions[0],t2:gameData.traditions[1],t3:gameData.traditions[2]};renderGame()}
+function openEditor(){['S1','S2','S3'].forEach(k=>document.getElementById('ed'+k).value=gameData[k.toLowerCase()]);[0,1,2].forEach(i=>document.getElementById('edT'+(i+1)).value=gameData.traditions[i]||"");[0,1].forEach(i=>document.getElementById('edD'+(i+1)).value=gameData.distractors[i]||"");document.getElementById("editorModal").style.display="flex"}
+function closeEditor(){document.getElementById("editorModal").style.display="none"}
+function saveEditorChanges(){gameData={title:gameData.title,s1:document.getElementById("edS1").value||defaultData.s1,s2:document.getElementById("edS2").value||defaultData.s2,s3:document.getElementById("edS3").value||defaultData.s3,traditions:[document.getElementById("edT1").value,document.getElementById("edT2").value,document.getElementById("edT3").value],distractors:[document.getElementById("edD1").value,document.getElementById("edD2").value]};localStorage.setItem("familyMarriageGame_v1",JSON.stringify(gameData));closeEditor();resetGame()}
+function restoreDefaultData(){gameData=JSON.parse(JSON.stringify(defaultData));openEditor()}
+renderGame();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 5. اللعبة الخامسة: تحدي البرديات (تربية الأبناء) -->
+<!-- ======================================================================= -->
+<template id="game-scrolls">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحدي البرديات الفرعونية: تربية الأبناء</title>
+<style>
+:root{--gold-light:#fde68a;--gold-main:#f59e0b}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:0;background:radial-gradient(circle at top,#1e3a8a 0%,#0f172a 70%);color:#f8fafc;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:rgba(15,23,42,.85);border-bottom:2px solid var(--gold-main);padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.3rem;color:var(--gold-light)}
+.score-badge{font-weight:bold;color:#fbbf24}
+.controls{display:flex;gap:8px}
+button{border:none;padding:7px 13px;border-radius:10px;font-size:.9rem;font-weight:bold;cursor:pointer}
+.btn-edit{background:#f59e0b;color:#fff}.btn-reset{background:#0284c7;color:#fff}.btn-solve{background:#10b981;color:#fff}
+main{flex:1;display:flex;flex-direction:column;padding:12px 18px;gap:12px;overflow:hidden}
+.temples-container{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;overflow-y:auto}
+.temple-card{background:rgba(30,41,59,.75);border-radius:18px;border:2px solid rgba(251,191,36,.35);display:flex;flex-direction:column;overflow:hidden}
+.temple-crown{padding:12px;text-align:center;font-size:1.2rem;font-weight:900;color:#fff}
+.temple-body{flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.drop-slot{flex:1;min-height:52px;border-radius:12px;border:2px dashed rgba(253,230,138,.45);background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;cursor:pointer}
+.slot-filled{width:100%;background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:10px;padding:7px 12px;font-size:.95rem;font-weight:800;color:#451a03;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.remove-placed-btn{background:#dc2626;color:#fff;border-radius:50%;min-width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center}
+.papyrus-dock{background:rgba(15,23,42,.85);border:2px solid var(--gold-main);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.scrolls-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:130px;overflow-y:auto}
+.papyrus-scroll{background:linear-gradient(180deg,#fffbeb,#fde68a);color:#451a03;border-right:5px solid #b45309;border-left:5px solid #b45309;padding:8px 14px;border-radius:9px;font-size:.94rem;font-weight:800;cursor:pointer;max-width:300px;text-align:center}
+.papyrus-scroll.selected{background:#34d399;color:#022c22;transform:scale(1.04)}
+.papyrus-scroll.placed{display:none}
+.bottom-bar{background:#020617;border-top:2px solid var(--gold-main);padding:6px 18px;display:flex;justify-content:space-between;font-size:.92rem;font-weight:bold}
+.bottom-bar span{color:#fbbf24}
+.feedback-banner{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:40px;font-weight:bold;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:100}
+.feedback-banner.show{opacity:1}
+.victory-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.victory-card,.modal-box{background:#1e293b;border:3px solid #fbbf24;padding:26px;border-radius:22px;text-align:center;max-width:600px;width:100%}
+.modal-box{background:#fff;color:#1e293b;text-align:right;max-height:88vh;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="headerTitle">𓂀 تحدي البرديات: تربية الأبناء في مصر القديمة</h1>
+  <div id="scoreBadge" class="score-badge">⭐ 0 / 7</div>
+  <div class="controls">
+    <button class="btn-edit" onclick="openEditor()">⚙️ تعديل</button>
+    <button class="btn-reset" onclick="resetGame()">🔄 إعادة</button>
+    <button class="btn-solve" onclick="showSolution()">👁️ الحل</button>
+  </div>
+</header>
+<div id="feedbackBanner" class="feedback-banner"></div>
+<main>
+  <section id="templesContainer" class="temples-container"></section>
+  <section class="papyrus-dock">
+    <div style="display:flex;justify-content:space-between;color:#fde68a;font-weight:bold;font-size:.9rem"><span>📜 اختر البردية وضعها في المعبد المناسب</span><span id="remainingCount"></span></div>
+    <div id="scrollsGrid" class="scrolls-grid"></div>
+  </section>
+</main>
+<div class="bottom-bar"><div>📜 حكمة مصرية: "من أفضل الأعمال إلى الله طاعة الوالدين والبر بهما"</div><div>إعداد: <span>مستر / نصر عبدالنبي</span></div></div>
+<div id="victoryOverlay" class="victory-overlay"><div class="victory-card"><h2 style="color:#fbbf24">👑 أحسنت يا بطل الفراعنة!</h2><p>وضعت جميع البرديات في أماكنها الصحيحة.</p><button class="btn-edit" onclick="document.getElementById('victoryOverlay').style.display='none';resetGame()">🔄 جولة جديدة</button></div></div>
+<div id="editorModal" class="modal-overlay"><div class="modal-box"><h3>⚙️ تعديل المعابد</h3><div id="columnsEditorContainer"></div><div style="display:flex;justify-content:space-between;margin-top:10px"><button onclick="restoreDefaultData()">افتراضي</button><div><button onclick="closeEditor()">إلغاء</button> <button class="btn-solve" onclick="saveEditorChanges()">💾 حفظ</button></div></div></div></div>
+<script>
+const defaultData={title:"𓂀 تحدي البرديات: تربية الأبناء في مصر القديمة",columns:[{name:"🏺 معبد الأسر الفقيرة",items:["التربية الأولى تكون عن طريق الأم","يتعلم الصبية الصغار الحرفة من آبائهم أو من حرفي خبير","تشتغل الفتيات في البيت ويتلقين تدريباتهن بالمنزل على أيدي الأمهات"]},{name:"👑 قصر الأسر الغنية والطبقة العليا",items:["تستأجر مرضعات لأطفالهم","يبعثون بأبنائهم إلى المدارس التابعة للدولة","يرسل أبناء الطبقة العليا أبناءهم أحياناً إلى القصر الملكي ليتربوا مع أبناء الفرعون","تتعلم بناتهن بالمنازل"]}]};
+const crownColors=["linear-gradient(135deg,#0f766e,#14b8a6)","linear-gradient(135deg,#b45309,#f59e0b)"];
+let gameData=JSON.parse(localStorage.getItem("pharaohScrollsGame_v1"))||JSON.parse(JSON.stringify(defaultData)),placedState={},selectedCard=null;
+function showFeedback(m,ok){const b=document.getElementById("feedbackBanner");b.textContent=m;b.style.background=ok?"#059669":"#dc2626";b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1600)}
+function renderGame(){const sg=document.getElementById("scrollsGrid"),tc=document.getElementById("templesContainer");sg.innerHTML="";tc.innerHTML="";let all=[];gameData.columns.forEach((c,ci)=>c.items.forEach((t,ii)=>all.push({text:t,ci,id:`${ci}-${ii}`})));const pt=Object.values(placedState);document.getElementById("scoreBadge").textContent=`⭐ ${pt.length} / ${all.length}`;document.getElementById("remainingCount").textContent=`المتبقي: ${all.length-pt.length}`;[...all].sort(()=>Math.random()-.5).forEach(card=>{const c=document.createElement("div");c.className="papyrus-scroll";c.textContent=card.text;c.draggable=true;if(pt.includes(card.text))c.classList.add("placed");c.onclick=()=>{document.querySelectorAll(".papyrus-scroll").forEach(x=>x.classList.remove("selected"));selectedCard=(selectedCard&&selectedCard.text===card.text)?null:card;if(selectedCard)c.classList.add("selected")};c.ondragstart=e=>{selectedCard=card;e.dataTransfer.setData("text/plain",card.text)};sg.appendChild(c)});gameData.columns.forEach((col,ci)=>{const td=document.createElement("div");td.className="temple-card";td.innerHTML=`<div class="temple-crown" style="background:${crownColors[ci%crownColors.length]}">${col.name}</div>`;const bd=document.createElement("div");bd.className="temple-body";col.items.forEach((_,si)=>{const sk=`${ci}-${si}`,sl=document.createElement("div");sl.className="drop-slot";if(placedState[sk]){sl.innerHTML=`<div class="slot-filled"><span>🌟 ${placedState[sk]}</span><button class="remove-placed-btn">✖</button></div>`;sl.querySelector("button").onclick=e=>{e.stopPropagation();delete placedState[sk];renderGame()}}else sl.innerHTML=`<span style="opacity:.5">ضع البردية هنا</span>`;sl.onclick=()=>{if(selectedCard&&!placedState[sk])attDrop(ci,sk,selectedCard.text)};sl.ondragover=e=>e.preventDefault();sl.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData("text/plain")||(selectedCard&&selectedCard.text);if(t&&!placedState[sk])attDrop(ci,sk,t)};bd.appendChild(sl)});td.appendChild(bd);tc.appendChild(td)})}
+function attDrop(ci,sk,t){if(gameData.columns[ci].items.includes(t)){placedState[sk]=t;selectedCard=null;showFeedback("إجابة صحيحة! 👏",true);renderGame();let tot=0;gameData.columns.forEach(c=>tot+=c.items.length);if(Object.keys(placedState).length===tot)setTimeout(()=>document.getElementById("victoryOverlay").style.display="flex",350)}else showFeedback("حاول مرة أخرى ❌",false)}
+function resetGame(){placedState={};selectedCard=null;renderGame()}
+function showSolution(){gameData.columns.forEach((c,ci)=>c.items.forEach((t,si)=>placedState[`${ci}-${si}`]=t));renderGame()}
+function openEditor(){const c=document.getElementById("columnsEditorContainer");c.innerHTML="";gameData.columns.forEach(col=>{c.innerHTML+=`<div style="margin-bottom:8px"><input class="cn" value="${col.name}" style="width:100%;font-weight:bold;margin-bottom:4px"><textarea class="ci" style="width:100%;height:70px">${col.items.join('\n')}</textarea></div>`});document.getElementById("editorModal").style.display="flex"}
+function closeEditor(){document.getElementById("editorModal").style.display="none"}
+function saveEditorChanges(){const cns=document.querySelectorAll(".cn"),cis=document.querySelectorAll(".ci"),nc=[];cns.forEach((n,i)=>{const items=cis[i].value.split('\n').map(x=>x.trim()).filter(Boolean);if(n.value.trim()&&items.length)nc.push({name:n.value.trim(),items})});if(nc.length>=2){gameData={title:gameData.title,columns:nc};localStorage.setItem("pharaohScrollsGame_v1",JSON.stringify(gameData));closeEditor();resetGame()}}
+function restoreDefaultData(){gameData=JSON.parse(JSON.stringify(defaultData));openEditor()}
+renderGame();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 6. اللعبة السادسة: المخطط الشجري (دور المرأة في مصر القديمة) -->
+<!-- ======================================================================= -->
+<template id="game-woman">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المخطط الشجري: دور المرأة في مصر القديمة</title>
+<style>
+:root{--bg-color:#f0f4f8;--card-bg:#fff;--primary:#1e3a8a;--text-dark:#1e293b}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body{margin:0;padding:0;background:var(--bg-color);color:var(--text-dark);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.35rem}
+.controls{display:flex;gap:8px}
+button{border:none;padding:7px 13px;border-radius:10px;font-size:.9rem;font-weight:bold;cursor:pointer}
+.btn-edit{background:#f59e0b;color:#fff}.btn-reset{background:#0ea5e9;color:#fff}.btn-solve{background:#10b981;color:#fff}
+main{flex:1;display:grid;grid-template-columns:300px 1fr;gap:14px;padding:12px 16px;overflow:hidden}
+.word-bank-container,.tree-area{background:var(--card-bg);border-radius:16px;padding:12px;border:2px solid #cbd5e1;display:flex;flex-direction:column;overflow:hidden}
+.word-bank-title{font-size:1.15rem;font-weight:bold;color:var(--primary);text-align:center;padding-bottom:6px;border-bottom:2px dashed #cbd5e1;margin-bottom:8px}
+.words-list{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.word-chip{background:#f8fafc;border:2px solid #3b82f6;padding:9px 11px;border-radius:10px;font-size:.95rem;font-weight:bold;text-align:center;cursor:pointer}
+.word-chip.selected{background:#fef08a;border-color:#eab308;transform:scale(1.03)}
+.word-chip.placed{display:none}
+.tree-area{align-items:center;justify-content:space-between;overflow-y:auto}
+.tree-root{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;padding:10px 28px;border-radius:14px;font-size:1.35rem;font-weight:800;border:3px solid #fef3c7}
+.tree-connector-trunk{width:4px;height:14px;background:#94a3b8}
+.tree-branches-grid{width:100%;flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-top:12px;border-top:4px solid #94a3b8}
+.branch-column{display:flex;flex-direction:column;align-items:center;gap:8px}
+.branch-header{width:100%;padding:10px;border-radius:12px;color:#fff;font-size:1.1rem;font-weight:bold;text-align:center}
+.branch-dropzones{width:100%;flex:1;display:flex;flex-direction:column;gap:8px}
+.drop-slot{flex:1;min-height:68px;border-radius:12px;border:2.5px dashed #94a3b8;background:#f8fafc;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;cursor:pointer}
+.slot-filled{width:100%;background:#fff;border:2px solid #16a34a;border-radius:10px;padding:7px 9px;font-size:.92rem;font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.remove-placed-btn{background:#fee2e2;color:#dc2626;border-radius:50%;min-width:22px;height:22px;padding:0;display:flex;align-items:center;justify-content:center}
+footer{background:#1e293b;color:#f8fafc;text-align:center;padding:6px;font-weight:bold;border-top:3px solid #f59e0b}
+footer span{color:#fbbf24}
+.feedback-banner{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:40px;font-weight:bold;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;z-index:100}
+.feedback-banner.show{opacity:1}
+.victory-overlay,.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.victory-card,.modal-box{background:#fff;padding:26px;border-radius:22px;text-align:center;max-width:600px;width:100%}
+.modal-box{text-align:right;max-height:88vh;overflow:auto}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:160px 1fr}.words-list{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="headerTitle">🌳 المخطط الشجري: دور المرأة في مصر القديمة</h1>
+  <div class="controls">
+    <button class="btn-edit" onclick="openEditor()">⚙️ تعديل</button>
+    <button class="btn-reset" onclick="resetGame()">🔄 إعادة</button>
+    <button class="btn-solve" onclick="showSolution()">👁️ الحل</button>
+  </div>
+</header>
+<div id="feedbackBanner" class="feedback-banner"></div>
+<main>
+  <section class="word-bank-container"><div class="word-bank-title">🗂️ بطاقات التفاصيل</div><div id="wordsList" class="words-list"></div></section>
+  <section class="tree-area"><div id="treeRootTitle" class="tree-root">👑 دور المرأة في مصر القديمة</div><div class="tree-connector-trunk"></div><div id="treeBranchesGrid" class="tree-branches-grid"></div></section>
+</main>
+<footer>إعداد وتصميم: <span>مستر / نصر عبدالنبي</span></footer>
+<div id="victoryOverlay" class="victory-overlay"><div class="victory-card"><h2 style="color:#16a34a">🏆 أحسنت يا بطل!</h2><p>أكملت المخطط الشجري لدور المرأة في مصر القديمة بنجاح.</p><button class="btn-reset" onclick="document.getElementById('victoryOverlay').style.display='none';resetGame()">🔄 جولة جديدة</button></div></div>
+<div id="editorModal" class="modal-overlay"><div class="modal-box"><h3>⚙️ تعديل فروع المخطط</h3><div id="branchesEditorContainer"></div><div style="display:flex;justify-content:space-between;margin-top:10px"><button onclick="restoreDefaultData()">افتراضي</button><div><button onclick="closeEditor()">إلغاء</button> <button class="btn-solve" onclick="saveEditorChanges()">💾 حفظ</button></div></div></div></div>
+<script>
+const defaultData={rootTitle:"👑 دور المرأة في مصر القديمة",branches:[{name:"👩‍👧‍👦 دورها كأم",items:["تتولى مسئولية كل ما يتعلق بشئون المنزل","تربية أبنائها الصغار"]},{name:"⚔️ الدور السياسي والعسكري",items:["تولت بعضهن الحكم مثل الملكة حتشبسوت","بعث الروح الوطنية والمقاومة لتحرير مصر من الهكسوس مثل (تتي شري) و(إياح حتب)"]},{name:"🛕 الدور الديني",items:["تمتعت بمكانة خاصة في عالم المعبودات المصرية مثل إيزيس","عملت بعضهن كاهنات في المعابد"]},{name:"🌾 الدور الاقتصادي",items:["خرجت للأسواق ومارست البيع والشراء واشتغلت بصناعة الأغذية والمنسوجات","كان لهن حق التملك والتصرف في الممتلكات الخاصة بالبيع أو بالمنح"]}]};
+const branchColors=["linear-gradient(135deg,#0d9488,#14b8a6)","linear-gradient(135deg,#1d4ed8,#3b82f6)","linear-gradient(135deg,#7e22ce,#a855f7)","linear-gradient(135deg,#b45309,#d97706)"];
+let gameData=JSON.parse(localStorage.getItem("womanRoleTreeGame_v1"))||JSON.parse(JSON.stringify(defaultData)),placedState={},selectedCard=null;
+function showFeedback(m,ok){const b=document.getElementById("feedbackBanner");b.textContent=m;b.style.background=ok?"#16a34a":"#dc2626";b.classList.add("show");setTimeout(()=>b.classList.remove("show"),1600)}
+function renderGame(){document.getElementById("treeRootTitle").textContent=gameData.rootTitle;const wl=document.getElementById("wordsList"),bg=document.getElementById("treeBranchesGrid");wl.innerHTML="";bg.innerHTML="";let all=[];gameData.branches.forEach((b,bi)=>b.items.forEach((t,ii)=>all.push({text:t,bi,id:`${bi}-${ii}`})));const pt=Object.values(placedState);[...all].sort(()=>Math.random()-.5).forEach(card=>{const c=document.createElement("div");c.className="word-chip";c.textContent=card.text;c.draggable=true;if(pt.includes(card.text))c.classList.add("placed");c.onclick=()=>{document.querySelectorAll(".word-chip").forEach(x=>x.classList.remove("selected"));selectedCard=(selectedCard&&selectedCard.text===card.text)?null:card;if(selectedCard)c.classList.add("selected")};c.ondragstart=e=>{selectedCard=card;e.dataTransfer.setData("text/plain",card.text)};wl.appendChild(c)});gameData.branches.forEach((br,bi)=>{const col=document.createElement("div");col.className="branch-column";col.innerHTML=`<div class="branch-header" style="background:${branchColors[bi%branchColors.length]}">${br.name}</div>`;const dz=document.createElement("div");dz.className="branch-dropzones";br.items.forEach((_,si)=>{const sk=`${bi}-${si}`,sl=document.createElement("div");sl.className="drop-slot";if(placedState[sk]){sl.innerHTML=`<div class="slot-filled"><span>✅ ${placedState[sk]}</span><button class="remove-placed-btn">✖</button></div>`;sl.querySelector("button").onclick=e=>{e.stopPropagation();delete placedState[sk];renderGame()}}else sl.innerHTML=`<span style="color:#94a3b8;font-weight:bold">ضع البطاقة هنا</span>`;sl.onclick=()=>{if(selectedCard&&!placedState[sk])attDrop(bi,sk,selectedCard.text)};sl.ondragover=e=>e.preventDefault();sl.ondrop=e=>{e.preventDefault();const t=e.dataTransfer.getData("text/plain")||(selectedCard&&selectedCard.text);if(t&&!placedState[sk])attDrop(bi,sk,t)};dz.appendChild(sl)});col.appendChild(dz);bg.appendChild(col)})}
+function attDrop(bi,sk,t){if(gameData.branches[bi].items.includes(t)){placedState[sk]=t;selectedCard=null;showFeedback("إجابة صحيحة! 👏",true);renderGame();let tot=0;gameData.branches.forEach(b=>tot+=b.items.length);if(Object.keys(placedState).length===tot)setTimeout(()=>document.getElementById("victoryOverlay").style.display="flex",350)}else showFeedback("حاول مرة أخرى ❌",false)}
+function resetGame(){placedState={};selectedCard=null;renderGame()}
+function showSolution(){gameData.branches.forEach((b,bi)=>b.items.forEach((t,si)=>placedState[`${bi}-${si}`]=t));renderGame()}
+function openEditor(){const c=document.getElementById("branchesEditorContainer");c.innerHTML="";gameData.branches.forEach(br=>{c.innerHTML+=`<div style="margin-bottom:8px"><input class="bn" value="${br.name}" style="width:100%;font-weight:bold;margin-bottom:4px"><textarea class="bi" style="width:100%;height:65px">${br.items.join('\n')}</textarea></div>`});document.getElementById("editorModal").style.display="flex"}
+function closeEditor(){document.getElementById("editorModal").style.display="none"}
+function saveEditorChanges(){const bns=document.querySelectorAll(".bn"),bis=document.querySelectorAll(".bi"),nb=[];bns.forEach((n,i)=>{const items=bis[i].value.split('\n').map(x=>x.trim()).filter(Boolean);if(n.value.trim()&&items.length)nb.push({name:n.value.trim(),items})});if(nb.length>=2){gameData={rootTitle:gameData.rootTitle,branches:nb};localStorage.setItem("womanRoleTreeGame_v1",JSON.stringify(gameData));closeEditor();resetGame()}}
+function restoreDefaultData(){gameData=JSON.parse(JSON.stringify(defaultData));openEditor()}
+renderGame();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- 7. اللعبة السابعة (الأخيرة): عجلة الحظ التفاعلية للمراجعة والأسئلة -->
+<!-- ======================================================================= -->
+<template id="game-wheel">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عجلة الحظ التفاعلية - مستر / نصر عبدالنبي</title>
+<style>
+  :root {
+    --bg1: #0f172a;
+    --bg2: #1e1b4b;
+    --gold: #f59e0b;
+    --gold-light: #fef3c7;
+    --card: rgba(30, 41, 59, 0.9);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0; height: 100vh;
+    background: radial-gradient(circle at center, var(--bg2) 0%, var(--bg1) 100%);
+    color: #f8fafc; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 3px solid var(--gold);
+    padding: 10px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { margin: 0; font-size: 1.4rem; color: var(--gold-light); }
+  .controls { display: flex; gap: 8px; }
+  button {
+    border: none; padding: 8px 14px; border-radius: 10px;
+    font-size: 0.92rem; font-weight: bold; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  button:active { transform: scale(0.95); }
+  .btn-gold { background: var(--gold); color: #0f172a; }
+  .btn-blue { background: #0284c7; color: #fff; }
+  .btn-green { background: #10b981; color: #fff; }
+
+  main {
+    flex: 1; display: grid; grid-template-columns: 1fr 340px;
+    gap: 18px; padding: 14px 22px; overflow: hidden;
+  }
+
+  /* منطقة العجلة */
+  .wheel-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .wheel-wrapper {
+    position: relative;
+    width: min(68vh, 500px);
+    height: min(68vh, 500px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 10px #b45309, 0 0 35px rgba(245, 158, 11, 0.45);
+  }
+  /* مؤشر السهم العلوي */
+  .pointer {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 38px solid #ef4444;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+    z-index: 10;
+  }
+  /* زر التدوير في منتصف العجلة */
+  .spin-center-btn {
+    position: absolute; width: 84px; height: 84px; border-radius: 50%;
+    background: radial-gradient(circle, #fde047, #d97706);
+    border: 5px solid #fff; color: #1e293b;
+    font-size: 1.25rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    z-index: 15; display: flex; align-items: center; justify-content: center;
+  }
+  .spin-center-btn:hover { transform: scale(1.06); }
+
+  /* لوحة التحكم والأسئلة الجانبية */
+  .side-panel {
+    background: var(--card); border: 2px solid rgba(245, 158, 11, 0.4);
+    border-radius: 20px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+  }
+  .side-panel h3 { margin: 0; color: #fde68a; border-bottom: 1px dashed #64748b; padding-bottom: 8px; }
+  textarea {
+    flex: 1; width: 100%; background: #0f172a; color: #f8fafc;
+    border: 1.5px solid #475569; border-radius: 12px; padding: 10px;
+    font-size: 1rem; line-height: 1.6; resize: none;
+  }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preset-btn { background: #334155; color: #e2e8f0; font-size: 0.82rem; padding: 6px 10px; flex: 1; }
+
+  footer {
+    background: #020617; border-top: 2px solid var(--gold);
+    padding: 6px; text-align: center; font-weight: bold; font-size: 1rem;
+  }
+  footer span { color: #fbbf24; }
+
+  /* نافذة النتيجة الفائزة */
+  .result-modal {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px; backdrop-filter: blur(5px);
+  }
+  .result-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 4px solid var(--gold); border-radius: 24px;
+    padding: 32px; max-width: 520px; width: 100%; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .winner-text {
+    font-size: 1.85rem; font-weight: 900; color: #fde047;
+    background: rgba(245, 158, 11, 0.15); border: 2px dashed var(--gold);
+    padding: 18px; border-radius: 16px; margin: 18px 0; line-height: 1.5;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 1fr 190px; }
+    .wheel-wrapper { width: min(46vh, 330px); height: min(46vh, 330px); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎡 عجلة الحظ التفاعلية للمراجعة والتحدي</h1>
+  <div class="controls">
+    <button class="btn-gold" onclick="spinWheel()">🎯 لف العجلة</button>
+    <button class="btn-blue" onclick="shuffleItems()">🔀 خلط</button>
+    <button class="btn-green" onclick="restoreDefaultWheel()">🔄 استعادة الأسئلة</button>
+  </div>
+</header>
+
+<main>
+  <section class="wheel-stage">
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
+      <button class="spin-center-btn" onclick="spinWheel()">لف 🎯</button>
+    </div>
+  </section>
+
+  <aside class="side-panel">
+    <h3>📝 عناصر العجلة (كل سطر عنصر)</h3>
+    <div class="preset-row">
+      <button class="preset-btn" onclick="loadPreset('questions')">❓ أسئلة الدرس</button>
+      <button class="preset-btn" onclick="loadPreset('rewards')">🎁 جوائز ونقاط</button>
+      <button class="preset-btn" onclick="loadPreset('teams')">👥 فرق الفصل</button>
+    </div>
+    <textarea id="itemsInput" oninput="syncFromTextarea()" placeholder="اكتب كل سؤال أو اسم طالب في سطر مستقل..."></textarea>
+    <div style="font-size:0.85rem; color:#94a3b8; text-align:center;">يتم حفظ التعديلات تلقائياً في المتصفح</div>
+  </aside>
+</main>
+
+<footer>
+  إعداد وتصميم: <span>مستر / نصر عبدالنبي</span>
+</footer>
+
+<!-- نافذة إعلان نتيجة العجلة -->
+<div class="result-modal" id="resultModal">
+  <div class="result-card">
+    <div style="font-size:3.5rem;">🎉</div>
+    <h2 style="margin:6px 0; color:#fff;">وقع الاختيار على:</h2>
+    <div class="winner-text" id="winnerDisplay"></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-gold" style="font-size:1.1rem; padding:11px 22px;" onclick="closeResult(false)">✔ إبقاء العنصر</button>
+      <button class="btn-blue" style="font-size:1.1rem; padding:11px 22px;" onclick="closeResult(true)">🗑️ حذف من العجلة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  questions: [
+    "من هو على قمة الهرم الاجتماعي؟",
+    "ما وظيفة الإلهة (ماعت)؟",
+    "اذكر اثنين من قوانين حور محب",
+    "قارن بين تربية الأبناء في الأسر الفقيرة والغنية",
+    "اذكر دوراً عسكرياً للمرأة في مصر القديمة",
+    "ما رأي المصري القديم في الزواج؟",
+    "اذكر تقليدين من تقاليد الزواج",
+    "مكافأة مجانية: +10 نقاط لفريقك! ⭐"
+  ],
+  rewards: [
+    "⭐ +10 نقاط",
+    "🔥 مضاعفة النقاط ×2",
+    "🎁 سؤال هدية سهل",
+    "🛡️ درع الحماية من الخطأ",
+    "🔄 أعد تدوير العجلة",
+    "👏 تحية وتصفيق الفصل",
+    "⭐ +5 نقاط",
+    "🤝 استعن بصديق"
+  ],
+  teams: [
+    "فريق الفراعنة 👑",
+    "فريق النيل 🌊",
+    "فريق الأهرامات 🔺",
+    "فريق حتشبسوت ⚔️",
+    "فريق ماعت ⚖️",
+    "فريق الأبطال 🏆"
+  ]
+};
+
+const SLICE_COLORS = [
+  "#d97706", "#1d4ed8", "#059669", "#be185d",
+  "#7c3aed", "#0284c7", "#dc2626", "#0d9488"
+];
+
+let items = JSON.parse(localStorage.getItem("nasrFortuneWheel_v1")) || [...PRESETS.questions];
+let currentAngle = 0;
+let isSpinning = false;
+let selectedIndex = -1;
+
+const canvas = document.getElementById("wheelCanvas");
+const ctx = canvas.getContext("2d");
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTick() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(600, audioCtx.currentTime);
+  g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  o.start(); o.stop(audioCtx.currentTime + 0.05);
+}
+
+function playWinFanfare() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.setValueAtTime(freq, now + i * 0.11);
+    g.gain.setValueAtTime(0.2, now + i * 0.11);
+    g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.11 + 0.4);
+    o.start(now + i * 0.11); o.stop(now + i * 0.11 + 0.4);
+  });
+}
+
+function drawWheel() {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const radius = cx - 8;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (items.length === 0) {
+    ctx.fillStyle = "#334155";
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 26px Tahoma"; ctx.textAlign = "center";
+    ctx.fillText("أضف عناصر في القائمة الجانبية", cx, cy);
+    return;
+  }
+
+  const arc = (Math.PI * 2) / items.length;
+
+  items.forEach((label, i) => {
+    const startAngle = currentAngle + i * arc;
+    const endAngle = startAngle + arc;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startAngle, endAngle);
+    ctx.closePath();
+    ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#fef3c7";
+    ctx.stroke();
+
+    // رسم النص داخل الشريحة
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(startAngle + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = items.length > 10 ? "bold 17px Tahoma" : "bold 21px Tahoma";
+    ctx.shadowColor = "rgba(0,0,0,0.6)";
+    ctx.shadowBlur = 4;
+
+    const maxLen = 24;
+    const text = label.length > maxLen ? label.slice(0, maxLen) + "..." : label;
+    ctx.fillText(text, radius - 26, 7);
+    ctx.restore();
+  });
+}
+
+function spinWheel() {
+  if (isSpinning || items.length === 0) return;
+  isSpinning = true;
+
+  const spinDuration = 4200; // 4.2 ثانية
+  const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+  const startAngle = currentAngle;
+  const targetAngle = startAngle + extraSpins;
+  const startTime = performance.now();
+  let lastSlice = -1;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / spinDuration, 1);
+    // تباطؤ تدريجي واقعي (Ease Out Quart)
+    const ease = 1 - Math.pow(1 - progress, 4);
+    currentAngle = startAngle + (targetAngle - startAngle) * ease;
+
+    // صوت تكة عند مرور كل شريحة
+    const arc = (Math.PI * 2) / items.length;
+    const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const currentSlice = Math.floor(pointerAngle / arc) % items.length;
+    if (currentSlice !== lastSlice) {
+      playTick();
+      lastSlice = currentSlice;
+    }
+
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      isSpinning = false;
+      selectedIndex = currentSlice;
+      playWinFanfare();
+      document.getElementById("winnerDisplay").textContent = items[selectedIndex];
+      document.getElementById("resultModal").style.display = "flex";
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function closeResult(removeItem) {
+  document.getElementById("resultModal").style.display = "none";
+  if (removeItem && selectedIndex > -1) {
+    items.splice(selectedIndex, 1);
+    saveAndSyncTextarea();
+    drawWheel();
+  }
+}
+
+function syncFromTextarea() {
+  const lines = document.getElementById("itemsInput").value
+    .split("\n")
+    .map(l => l.trim())
+    .filter(Boolean);
+  items = lines;
+  localStorage.setItem("nasrFortuneWheel_v1", JSON.stringify(items));
+  drawWheel();
+}
+
+function saveAndSyncTextarea() {
+  document.getElementById("itemsInput").value = items.join("\n");
+  localStorage.setItem("nasrFortuneWheel_v1", JSON.stringify(items));
+}
+
+function loadPreset(type) {
+  items = [...PRESETS[type]];
+  saveAndSyncTextarea();
+  drawWheel();
+}
+
+function shuffleItems() {
+  items.sort(() => Math.random() - 0.5);
+  saveAndSyncTextarea();
+  drawWheel();
+}
+
+function restoreDefaultWheel() {
+  loadPreset('questions');
+}
+
+// التهيئة عند التشغيل
+saveAndSyncTextarea();
+drawWheel();
+</script>
+</body>
+</html>
+</template>
+
+<!-- ======================================================================= -->
+<!-- محرك إدارة وتشغيل الألعاب (قابل للتوسع المستقبلي) -->
+<!-- ======================================================================= -->
+<script>
+  /**
+   * قائمة الألعاب المسجلة في المنصة.
+   * لإضافة أي لعبة مستقبلاً: أضف <template id="معرف_اللعبة"> بالأعلى،
+   * ثم أضف سطراً جديداً هنا في المكان الذي تريده.
+   */
+  const GAMES_LIST = [
+    { id: 'game-pyramid-1', icon: '🔺', title: '1. الهرم الاجتماعي (سريع)' },
+    { id: 'game-pyramid-2', icon: '🏛️', title: '2. تحدي الهرم (فرق ومؤقت)' },
+    { id: 'game-maat',      icon: '⚖️', title: '3. قوانين حور محب وماعت' },
+    { id: 'game-family',    icon: '💍', title: '4. الأسرة وتقاليد الزواج' },
+    { id: 'game-scrolls',   icon: '📜', title: '5. بردية تربية الأبناء' },
+    { id: 'game-woman',     icon: '👑', title: '6. دور المرأة في مصر القديمة' },
+    // عجلة الحظ في النهاية دائماً كما طلبت
+    { id: 'game-wheel',     icon: '🎡', title: '7. عجلة الحظ التفاعلية' }
+  ];
+
+  /**
+   * تنسيقات تُضاف لكل لعبة لتعمل جيداً على الهاتف (تطبق فقط على الشاشات الصغيرة،
+   * فيبقى شكل الألعاب على الكمبيوتر كما هو).
+   */
+  const GAME_MOBILE_CSS = `<style id="hub-mobile-fixes">
+  @media (max-width: 768px) {
+    html, body { height: auto !important; min-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; max-width: 100%; }
+    body { font-size: 16px !important; -webkit-text-size-adjust: 100%; }
+    header { flex-wrap: wrap !important; gap: 8px !important; padding: 8px 12px !important; }
+    header h1, header h2 { font-size: 1.15rem !important; flex: 1 1 100%; }
+    .controls, .top-controls, .tools, .timers-hud, .start-actions, .mode-buttons, .preset-row { flex-wrap: wrap !important; }
+    main { display: flex !important; flex-direction: column !important; flex: none !important; overflow: visible !important; padding: 10px !important; gap: 12px !important; }
+    main > *, .cards-panel, .pyramid-stage, .bank-panel, .stone-board, .word-bank-container, .tree-area, .side-panel, .docket-stage, .papyrus-dock { overflow: visible !important; min-width: 0; max-width: 100%; }
+    .cards-pool, .words-list { flex-direction: row !important; flex-wrap: wrap !important; overflow: visible !important; flex: none !important; }
+    .cases-strip, .scrolls-grid, .teams-inputs { max-height: none !important; }
+    .pillars-grid, .temples-container, .tree-branches-grid, .traditions-grid, .setup-grid { grid-template-columns: 1fr !important; overflow: visible !important; flex: none !important; }
+    .pyramid-container { height: auto !important; }
+    .pyramid-tier { flex: none !important; min-height: 72px; padding: 8px 52px 8px 12px !important; text-align: center; }
+    .tier-empty-label, .tier-solved-box { font-size: 1rem !important; }
+    .inline-slot { min-width: 0 !important; max-width: 100%; min-height: 44px !important; }
+    .sentence-row { font-size: 1rem !important; }
+    .start-card { padding: 18px 14px !important; }
+    .start-card h1 { font-size: 1.5rem !important; }
+    .scoreboard-bar, .bottom-bar { flex-wrap: wrap; gap: 6px; padding: 6px 12px !important; }
+    button, .btn, select, .mode-btn, .team-badge, .case-card, .word-card, .cartouche-chip, .word-chip, .papyrus-scroll, .chip:not(.ok), .drop-slot, .tradition-slot, .empty-zone-hint {
+      min-height: 44px !important;
+    }
+    button, .btn { min-width: 44px !important; }
+    .btn-undo, .btn-remove, .remove-placed-btn, .btn-remove-tier { width: 44px !important; height: 44px !important; min-width: 44px !important; flex-shrink: 0; }
+    input[type=text], input[type=number], input:not([type]), select, textarea { font-size: 16px !important; min-height: 44px; max-width: 100%; }
+    input[type=checkbox] { width: 24px; height: 24px; }
+    input[type=color] { width: 44px !important; height: 44px !important; }
+    button, .btn, .case-card, .cartouche-chip, .word-chip, .papyrus-scroll, .word-card, .slot-filled, .verdict-item, .filled-badge, .pillar-sub, .timer-setting-row, .bottom-bar, .hud-pill, footer, .sm { font-size: 16px !important; }
+    .case-card, .cartouche-chip, .word-chip, .papyrus-scroll, .word-card, .chip { white-space: normal !important; max-width: 100% !important; overflow-wrap: anywhere; }
+    .toast-banner, .feedback-banner, .msg { max-width: 92vw; white-space: normal; text-align: center; }
+    .box, .victory-box, .editor-box, .victory-card, .modal-box, .result-card { padding: 18px 14px !important; max-height: 90vh; overflow: auto; }
+    .winner-text { font-size: 1.4rem !important; overflow-wrap: anywhere; }
+    .row, .tier-edit-row { flex-wrap: wrap; }
+    .wheel-stage { padding: 24px 0 8px; }
+    .wheel-wrapper { width: min(86vw, 52vh, 380px) !important; height: min(86vw, 52vh, 380px) !important; }
+    .spin-center-btn { width: 72px !important; height: 72px !important; font-size: 1.05rem !important; }
+    .side-panel textarea { min-height: 180px; flex: none !important; }
+    img, video, iframe, embed, object, svg { max-width: 100%; height: auto; }
+  }
+<\/style>`;
+
+  const tabsContainer = document.getElementById('gamesTabs');
+  const stageFrame = document.getElementById('gameStage');
+
+  function initHub() {
+    tabsContainer.innerHTML = '';
+    GAMES_LIST.forEach((game, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
+      btn.dataset.gameId = game.id;
+      btn.innerHTML = `<span>${game.icon}</span><span>${game.title}</span>`;
+      btn.onclick = () => switchGame(game.id);
+      tabsContainer.appendChild(btn);
+    });
+
+    if (GAMES_LIST.length > 0) {
+      switchGame(GAMES_LIST[0].id);
+    }
+  }
+
+  function switchGame(gameId) {
+    const tpl = document.getElementById(gameId);
+    if (!tpl) return;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gameId === gameId);
+    });
+
+    const game = GAMES_LIST.find(g => g.id === gameId);
+    if (game) document.getElementById('currentGameLabel').textContent = game.icon + ' ' + game.title;
+    toggleMenu(false);
+
+    // تحميل كود اللعبة المختارة في الإطار المعزول مع تنسيقات الهاتف
+    stageFrame.srcdoc = tpl.innerHTML + GAME_MOBILE_CSS;
+  }
+
+  function toggleMenu(force) {
+    const bar = document.querySelector('.hub-bar');
+    const open = typeof force === 'boolean' ? force : !bar.classList.contains('open');
+    bar.classList.toggle('open', open);
+    const btn = document.getElementById('menuToggle');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '✕' : '☰';
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+  // النقر داخل اللعبة (الإطار) يغلق القائمة
+  window.addEventListener('blur', () => toggleMenu(false));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.hub-bar')) toggleMenu(false);
+  });
+
+  function toggleGuide(show) {
+    document.getElementById('guideModal').style.display = show ? 'flex' : 'none';
+  }
+
+  function toggleHubFullScreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  initHub();
+</script>
+</body>
+</html>
